@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>전기산업기사 전기설비기술기준 200제 CBT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overscroll-behavior-y: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.32s ease-in-out;
+    }
+    @keyframes pop {
+      0% { transform: scale(0.97); }
+      50% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: pop 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900">
+
+  <!-- 상단 고정 헤더 -->
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-900 text-white shadow-md">
+    <div class="max-w-2xl mx-auto px-3.5 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-blue-500/25 border border-blue-400/30 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div class="truncate">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">전기산업기사 전기설비기술기준 CBT</h1>
+            <p class="text-[11px] text-blue-200 truncate">총 200문항 (일반 90% · 특수 10% 실전모의)</p>
+          </div>
+        </div>
+        <button id="btnOpenGrid" onclick="toggleGridModal(true)" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-xs font-bold flex items-center gap-1 border border-white/15">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span>문항표</span>
+        </button>
+      </div>
+
+      <!-- 회차 선택 탭 (1회차 ~ 5회차 + 오답노트) -->
+      <nav id="setTabs" class="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button data-set="1" onclick="selectSet(1)" class="set-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">1회차 (1~40)</button>
+        <button data-set="2" onclick="selectSet(2)" class="set-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">2회차 (41~80)</button>
+        <button data-set="3" onclick="selectSet(3)" class="set-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">3회차 (81~120)</button>
+        <button data-set="4" onclick="selectSet(4)" class="set-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">4회차 (121~160)</button>
+        <button data-set="5" onclick="selectSet(5)" class="set-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition">5회차 (161~200)</button>
+        <button data-set="wrong" onclick="selectSet('wrong')" class="set-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1">
+          <span>오답노트</span>
+          <span id="wrongBadge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-rose-500 text-white font-extrabold">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 컨트롤 툴바 (순서 섞기 / 해설 / 초기화) -->
+  <div class="bg-white border-b border-slate-200 shadow-xs">
+    <div class="max-w-2xl mx-auto px-3.5 py-2 flex flex-wrap items-center justify-between gap-1.5">
+      <div class="flex items-center gap-1.5">
+        <button id="btnShuffleQ" onclick="toggleShuffleQuestions()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 active:scale-95 transition flex items-center gap-1">
+          <span>🔀 문제섞기</span>
+        </button>
+        <button id="btnShuffleOpt" onclick="toggleShuffleOptions()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 active:scale-95 transition flex items-center gap-1">
+          <span>🎲 보기섞기</span>
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="showScoreModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 active:scale-95 transition shadow-xs">
+          📊 최종점수
+        </button>
+        <button onclick="confirmResetSet()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 active:scale-95 transition">
+          초기화
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 진행 상태 바 -->
+  <div class="max-w-2xl w-full mx-auto px-3.5 pt-3">
+    <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
+      <span id="progressLabel">1회차 · 1 / 40 문제</span>
+      <span id="liveStats" class="text-blue-700 font-bold">정답 0 · 오답 0</span>
+    </div>
+    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+      <div id="progressBar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 2.5%;"></div>
+    </div>
+  </div>
+
+  <!-- 메인 문제 카드 영역 -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-3.5 py-3 flex flex-col">
+    <!-- 빈 오답노트 안내 화면 -->
+    <div id="emptyWrongView" class="hidden flex-1 flex flex-col items-center justify-center bg-white rounded-3xl p-8 text-center shadow-sm border border-slate-200 my-2">
+      <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mb-4">🎉</div>
+      <h2 class="text-lg font-extrabold text-slate-800 mb-1">기록된 오답 문제가 없습니다!</h2>
+      <p class="text-sm text-slate-500 mb-5">각 회차 문제를 풀면서 틀린 문제는 자동으로 이곳에 저장됩니다.</p>
+      <button onclick="selectSet(1)" class="px-5 py-3 rounded-2xl bg-blue-600 text-white font-bold text-sm shadow hover:bg-blue-700 active:scale-95 transition">
+        1회차 문제 풀러 가기
+      </button>
+    </div>
+
+    <!-- 문제 풀이 카드 -->
+    <div id="quizCard" class="bg-white rounded-3xl shadow-sm border border-slate-200/90 p-4 sm:p-6 flex flex-col justify-between transition-all">
+      <div>
+        <!-- 상단 배지 영역 -->
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="qNumberBadge" class="px-2.5 py-1 rounded-xl bg-blue-900 text-white text-xs font-extrabold">Q1</span>
+            <span id="qCategoryBadge" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">전선로</span>
+            <span id="qTypeBadge" class="px-2 py-1 rounded-xl bg-amber-50 text-amber-800 text-[11px] font-bold border border-amber-200">일반 90%</span>
+          </div>
+          <button id="btnBookmarkWrong" onclick="toggleCurrentWrongRecord()" class="px-2.5 py-1 rounded-xl text-xs font-bold border transition active:scale-95">
+            ☆ 오답기록
+          </button>
+        </div>
+
+        <!-- 문제 지문 -->
+        <h2 id="questionText" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-5 break-keep">
+          문제를 불러오는 중입니다...
+        </h2>
+
+        <!-- 4지선다 보기 버튼 영역 -->
+        <div id="optionsContainer" class="space-y-2.5">
+          <!-- JS로 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 채점 결과 및 해설 영역 -->
+      <div id="feedbackSection" class="hidden mt-5 pt-4 border-t border-slate-100">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div id="resultBanner" class="flex items-center gap-2 text-sm font-extrabold">
+            <!-- 정답/오답 표시 -->
+          </div>
+          <button id="btnToggleExplanation" onclick="toggleExplanationBox()" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100 active:scale-95 transition">
+            📖 해설 보기
+          </button>
+        </div>
+        <div id="explanationBox" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <div class="font-extrabold text-blue-900 mb-1 flex items-center gap-1">
+            <span>💡 핵심 개념 및 해설</span>
+          </div>
+          <p id="explanationText" class="break-keep"></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 하단 고정 네비게이션 -->
+  <footer id="bottomNav" class="sticky bottom-0 z-20 bg-white/95 backdrop-blur border-t border-slate-200">
+    <div class="max-w-2xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+      <button id="btnPrev" onclick="prevQuestion()" class="flex-1 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 font-bold text-sm active:scale-98 transition flex items-center justify-center gap-1">
+        <span>◀ 이전 문제</span>
+      </button>
+      <button id="btnNext" onclick="nextQuestion()" class="flex-1 py-3 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm active:scale-98 transition flex items-center justify-center gap-1">
+        <span id="btnNextLabel">다음 문제 ▶</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- 문항 빠른 이동 모달 -->
+  <div id="gridModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[82vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div>
+          <h3 id="gridModalTitle" class="text-base font-extrabold text-slate-900">1회차 문항 이동</h3>
+          <p class="text-xs text-slate-500">파란색: 정답 · 빨간색: 오답 · 회색: 미응시</p>
+        </div>
+        <button onclick="toggleGridModal(false)" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="gridContainer" class="grid grid-cols-5 sm:grid-cols-8 gap-2 overflow-y-auto py-4">
+        <!-- JS 렌더링 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 최종 점수 리포트 모달 -->
+  <div id="scoreModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl text-center">
+      <div id="scoreIcon" class="w-16 h-16 rounded-2xl mx-auto mb-3 flex items-center justify-center text-3xl bg-blue-100 text-blue-700">🏆</div>
+      <h3 id="scoreSetTitle" class="text-lg font-extrabold text-slate-900">1회차 최종 성적표</h3>
+      <p id="scorePassBadge" class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-800">합격 기준: 60점 이상</p>
+
+      <div class="my-5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+        <div class="text-3xl font-black text-blue-900 mb-1"><span id="finalScore100">0</span><span class="text-base font-bold text-slate-500"> 점 / 100점</span></div>
+        <div class="text-xs font-semibold text-slate-600">
+          총 <span id="finalTotalCount">40</span>문항 중 <span id="finalCorrectCount" class="text-blue-600 font-bold">0</span>개 정답 · <span id="finalWrongCount" class="text-rose-600 font-bold">0</span>개 오답 · <span id="finalUnansweredCount" class="text-slate-500">0</span>개 미풀이
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 text-left text-xs mb-5">
+        <div class="p-3 rounded-2xl bg-blue-50/70 border border-blue-100">
+          <div class="font-bold text-blue-900 mb-0.5">일반 설비 (90%)</div>
+          <div id="statGeneral" class="text-slate-700 font-semibold">0 / 36 정답</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+          <div class="font-bold text-indigo-900 mb-0.5">특수 설비 (10%)</div>
+          <div id="statSpecial" class="text-slate-700 font-semibold">0 / 4 정답</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <button onclick="closeScoreModal(); selectSet('wrong');" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
+          📌 오답노트 바로 복습하기
+        </button>
+        <button onclick="closeScoreModal()" class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toastMsg" class="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/90 text-white text-xs font-bold opacity-0 transition-opacity duration-200 shadow-lg">
+    메시지
+  </div>
+
+  <script>
+    /**
+     * 전기산업기사 전기설비기술기준 200제 데이터셋
+     * - 1~40번 (1회차): 일반 36문항 + 특수 4문항
+     * - 41~80번 (2회차): 일반 36문항 + 특수 4문항
+     * - 81~120번 (3회차): 일반 36문항 + 특수 4문항
+     * - 121~160번 (4회차): 일반 36문항 + 특수 4문항
+     * - 161~200번 (5회차): 일반 36문항 + 특수 4문항
+     * 총 200문항 = 일반 180문항(90%) + 특수 20문항(10%)
+     */
+    const ALL_QUESTIONS = [
+      // ==================== 1회차 (1 ~ 40번) ====================
+      { id: 1, set: 1, group: 'general', cat: '전선로·지지물', q: '다음 중 전선로의 종류에 해당하지 않는 것은?', opts: ['가공전선로', '지중전선로', '수저전선로', '옥내전선로'], ans: 3, exp: '전선로의 종류에는 가공전선로, 지중전선로, 옥상전선로, 옥측전선로, 수상전선로, 수저전선로, 터널전선로 7가지가 있으며 옥내전선로는 해당하지 않습니다.' },
+      { id: 2, set: 1, group: 'general', cat: '지지물', q: '전주에 시설하는 발판 볼트의 지표상 설치 높이는 몇 m 이상이어야 하는가?', opts: ['1.2m', '1.5m', '1.8m', '2.0m'], ans: 2, exp: '전주(목주, 철주, 철근콘크리트주)에 시설하는 발판 볼트는 지표상 1.8m 이상에 설치해야 합니다.' },
+      { id: 3, set: 1, group: 'general', cat: '풍압하중', q: '풍압하중 중 을종 풍압하중과 병종 풍압하중은 갑종 풍압하중의 몇 배로 계산하는가?', opts: ['1/2', '1/3', '1/4', '2/3'], ans: 0, exp: '을종 풍압하중(빙설이 많은 지역)과 병종 풍압하중(인가가 밀집된 지역)은 모두 갑종 풍압하중의 1/2로 계산합니다.' },
+      { id: 4, set: 1, group: 'general', cat: '풍압하중', q: '갑종 풍압하중의 수직투영면적 1㎡당 풍압 기준값 중 원형 전주와 철탑(강관)의 값은 각각 몇 Pa인가?', opts: ['원형 전주: 588Pa, 철탑(강관): 1,255Pa', '원형 전주: 745Pa, 철탑(강관): 1,117Pa', '원형 전주: 588Pa, 철탑(강관): 1,117Pa', '원형 전주: 666Pa, 철탑(강관): 1,255Pa'], ans: 0, exp: '갑종 풍압하중은 전주(원형) 588Pa, 철주(강관) 1,117Pa, 철탑(강관) 1,255Pa, 다도체 666Pa, 단도체 745Pa, 애자장치 1,039Pa, 완금류(단일재 1,196Pa, 기타 1,627Pa)입니다.' },
+      { id: 5, set: 1, group: 'general', cat: '기초안전율', q: '지지물 기초의 기본 안전율은 얼마 이상이어야 하며, 이상 시 상정하중에 대한 철탑 기초의 안전율은 얼마 이상인가?', opts: ['기본: 2, 이상 시 철탑: 1.33', '기본: 2.5, 이상 시 철탑: 1.5', '기본: 1.5, 이상 시 철탑: 1.33', '기본: 2, 이상 시 철탑: 1.5'], ans: 0, exp: '지지물 기초의 안전율은 기본적으로 2 이상이며, 이상 시 상정하중에 대한 철탑의 기초 안전율은 1.33 이상입니다.' },
+      { id: 6, set: 1, group: 'general', cat: '매설깊이', q: '안전율을 고려하지 않을 때 전체 길이가 16m 이하이고 하중 6.8kN 이하인 지지물의 길이가 15m를 초과하는 경우 매설깊이는 몇 m 이상이어야 하는가?', opts: ['2.0m', '2.5m', '2.8m', '3.0m'], ans: 1, exp: '전체 길이 16m 이하·하중 6.8kN 이하일 때 길이가 15m 이하면 전체길이의 1/6 이상, 15m 초과 시 2.5m 이상 매설해야 합니다.' },
+      { id: 7, set: 1, group: 'general', cat: '지선시설', q: '지선의 시설 기준에 관한 설명으로 옳지 않은 것은?', opts: ['지선의 안전율은 2.5 이상이어야 한다.', '인장하중의 최저는 4.31kN 이상이어야 한다.', '지선은 소선 3가닥 이상을 사용해야 한다.', '철탑의 강도 보강을 위해 지선을 사용할 수 있다.'], ans: 3, exp: '철탑은 지선을 사용할 수 없습니다. 또한 지선은 지중 부분 및 지표상 30cm까지 아연도금을 해야 합니다.' },
+      { id: 8, set: 1, group: 'general', cat: '유도장해', q: '사용전압 60kV 초과 특고압 가공전선로에서 유도장해 방지를 위해 유도전류를 측정할 때 기준값으로 옳은 것은?', opts: ['12km마다 2µA 이하', '12km마다 3µA 이하', '40km마다 2µA 이하', '40km마다 3µA 이하'], ans: 3, exp: '유도전류 기준은 60kV 이하에서는 12km마다 2µA 이하, 60kV 초과에서는 40km마다 3µA 이하입니다.' },
+      { id: 9, set: 1, group: 'general', cat: '가공케이블', q: '가공케이블을 조가용선(보조선)에 고정할 때 행거 사이 간격과 금속테이프 간격은 각각 몇 cm 이하이어야 하는가?', opts: ['행거: 50cm 이하, 금속테이프: 20cm 이하', '행거: 30cm 이하, 금속테이프: 20cm 이하', '행거: 50cm 이하, 금속테이프: 30cm 이하', '행거: 40cm 이하, 금속테이프: 15cm 이하'], ans: 0, exp: '가공케이블 고정 시 행거 사이 간격은 50cm 이하, 금속테이프 간격은 20cm 이하로 시설합니다.' },
+      { id: 10, set: 1, group: 'general', cat: '가공지선', q: '직격뢰로부터 선로를 보호하기 위한 가공지선의 굵기로 고압과 특고압에 사용하는 나경동선의 지름은 각각 몇 mm 이상인가?', opts: ['고압: 4mm, 특고압: 5mm', '고압: 3.2mm, 특고압: 4mm', '고압: 5mm, 특고압: 6mm', '고압: 2.6mm, 특고압: 5mm'], ans: 0, exp: '가공지선(나경동선)의 굵기는 고압 4mm 이상, 특고압 5mm 이상이며 안전율은 동선 2.2, 기타(알루미늄) 2.5 이상입니다.' },
+      { id: 11, set: 1, group: 'general', cat: '전선굵기', q: '사용전압 400V 이하인 저압 가공전선의 굵기로 경동선과 절연전선을 사용할 경우 각각 몇 mm 이상이어야 하는가?', opts: ['경동선: 3.2mm, 절연전선: 2.6mm', '경동선: 2.6mm, 절연전선: 2.0mm', '경동선: 4.0mm, 절연전선: 3.2mm', '경동선: 5.0mm, 절연전선: 4.0mm'], ans: 0, exp: '400V 이하 저압 가공전선은 경동선 3.2mm 이상, 절연전선 사용 시 2.6mm 이상입니다.' },
+      { id: 12, set: 1, group: 'general', cat: '전선굵기', q: '시가지에 시설하는 특고압 가공전선의 굵기 기준 중 사용전압 100kV 미만과 100kV 이상일 때의 최소 단면적은?', opts: ['100kV 미만: 55㎟, 100kV 이상: 150㎟', '100kV 미만: 22㎟, 100kV 이상: 55㎟', '100kV 미만: 38㎟, 100kV 이상: 95㎟', '100kV 미만: 95㎟, 100kV 이상: 200㎟'], ans: 0, exp: '시가지 특고압 가공전선은 100kV 미만일 때 55㎟ 이상, 100kV 이상일 때 150㎟ 이상의 경동연선을 사용합니다.' },
+      { id: 13, set: 1, group: 'general', cat: '시설높이', q: '저압 및 고압 가공전선의 지표상 기본 시설높이와 도로횡단, 철도·궤도횡단 시 시설높이가 바르게 짝지어진 것은?', opts: ['기본: 5m, 도로횡단: 6m, 철도·궤도횡단: 6.5m', '기본: 4m, 도로횡단: 5m, 철도·궤도횡단: 6.0m', '기본: 5m, 도로횡단: 5.5m, 철도·궤도횡단: 6.5m', '기본: 6m, 도로횡단: 6.5m, 철도·궤도횡단: 7.0m'], ans: 0, exp: '저·고압 가공전선 시설높이는 기본 5m, 도로횡단 6m(지선·저압가공인입선 예외 5m), 철도·궤도횡단 6.5m, 횡단보도교 3.5m(절연전선 3m)입니다.' },
+      { id: 14, set: 1, group: 'general', cat: '시설높이(표)', q: '사용전압 35kV 초과 160kV 이하인 특고압 가공전선의 산지 시설높이와 철도횡단 시 시설높이는 각각 몇 m 이상인가?', opts: ['산지: 5m, 철도횡단: 6.5m', '산지: 6m, 철도횡단: 6.5m', '산지: 5m, 철도횡단: 6.0m', '산지: 6m, 철도횡단: 7.0m'], ans: 0, exp: '특고압 가공전선 시설높이 표에 따라 35~160kV 이하일 때 기본 6m, 도로횡단 6m, 산지 5m, 철도횡단 6.5m입니다.' },
+      { id: 15, set: 1, group: 'general', cat: '시설높이', q: '시가지에 35kV 이하의 특고압 가공전선을 시설할 때 지표상 높이는 몇 m 이상이어야 하는가? (단, 절연전선이나 케이블이 아닌 일반 경우)', opts: ['6m', '8m', '10m', '12m'], ans: 2, exp: '시가지에서 35kV 이하 특고압 가공전선의 시설높이는 10m 이상이며, 절연전선(또는 케이블) 사용 시 8m 이상입니다.' },
+      { id: 16, set: 1, group: 'general', cat: '병가·공가', q: '저압 전력선과 고압 전력선을 동일 지지물에 병행설치(병가)할 때, 고압전선이 일반 전선인 경우와 케이블인 경우의 이격거리는 각각 몇 cm 이상인가?', opts: ['일반 전선: 50cm, 케이블: 30cm', '일반 전선: 60cm, 케이블: 30cm', '일반 전선: 80cm, 케이블: 40cm', '일반 전선: 100cm, 케이블: 50cm'], ans: 0, exp: '저압과 고압 병가 시 이격거리는 50cm 이상이며, 고압전선을 케이블로 사용할 경우 30cm 이상입니다.' },
+      { id: 17, set: 1, group: 'general', cat: '병가·공가', q: '동일 지지물에 전력선과 통신선을 함께 설치하는 공용설치(공가)가 불가능한 전압 기준은 무엇인가?', opts: ['22.9kV 초과', '35kV 초과', '60kV 초과', '154kV 초과'], ans: 1, exp: '공용설치(공가) 시 전력선을 위, 통신선을 아래에 배치하며 35kV를 초과하는 전압은 공가가 불가합니다.' },
+      { id: 18, set: 1, group: 'general', cat: '지지물종류', q: '특고압 지지물 중 직선형(A형) 지지물을 사용할 수 있는 수평각도 범위와 직선형 몇 기마다 1기를 내장형(E형)으로 설치해야 하는가?', opts: ['수평각도 3° 이내, 10기마다 1기', '수평각도 5° 이내, 10기마다 1기', '수평각도 3° 이내, 5기마다 1기', '수평각도 5° 이내, 15기마다 1기'], ans: 0, exp: '직선형(A형)은 수평각도 3° 이내일 때 사용하며, 직선형 10기마다 1기는 내장형(E형)으로 설치해야 합니다.' },
+      { id: 19, set: 1, group: 'general', cat: '경간제한(표)', q: '지지물 종류별 표준경간과 장경간이 바르게 연결된 것은?', opts: ['목주·A종주: 표준 150m, 장경간 300m', 'B종주: 표준 200m, 장경간 400m', '철탑: 표준 500m, 장경간 1,000m', '목주·A종주: 표준 100m, 장경간 250m'], ans: 0, exp: '표준경간/장경간은 목주·A종주(150m / 300m), B종주(250m / 500m), 철탑(600m / 제한없음)입니다.' },
+      { id: 20, set: 1, group: 'general', cat: '보안공사', q: '제1종 특고압 보안공사를 시행해야 하는 조건과 사용전압 100kV 이상 시 단락·지락 자동차단장치의 차단시간은?', opts: ['35kV 초과 400kV 미만 + 2차접근, 2초 이내', '35kV 이하 + 2차접근, 1초 이내', '35kV 초과 400kV 미만 + 1차접근, 2초 이내', '60kV 초과 + 2차접근, 3초 이내'], ans: 0, exp: '제1종 특고압 보안공사는 35kV 초과 400kV 미만과 2차접근(3m 미만) 시 시행하며, 100kV 이상 시 단락·지락 자동차단시간은 2초 이내입니다.' },
+      { id: 21, set: 1, group: 'general', cat: '보안공사(표)', q: '보안공사 시 경간 제한 표에서 목주 및 A종주를 사용할 수 없는 보안공사는 무엇인가?', opts: ['제1종 특고압 보안공사', '제2종 특고압 보안공사', '제3종 특고압 보안공사', '고압 보안공사'], ans: 0, exp: '보안공사 시 목주 및 A종주는 저압·고압·2종·3종 특고압 보안공사에서 100m 이하로 사용 가능하나 제1종 특고압 보안공사에서는 사용이 불가합니다.' },
+      { id: 22, set: 1, group: 'general', cat: '이격거리', q: '저압 및 고압 가공전선과 건조물 상부조영재(지붕) 윗부분의 기본 이격거리는 몇 m 이상인가?', opts: ['1.0m', '1.2m', '1.5m', '2.0m'], ans: 3, exp: '저·고압 가공전선과 상부조영재 윗부분 이격거리는 2m 이상(더 높은 절연전선 사용 시 1m), 옆면·아랫면은 1.2m 이상(0.4m)입니다.' },
+      { id: 23, set: 1, group: 'general', cat: '이격거리', q: '저압 및 고압 가공전선과 기타 시설물(안테나, 삭도, 약전류전선 등)의 기본 이격거리는 각각 몇 cm 이상인가?', opts: ['저압: 60cm, 고압: 80cm', '저압: 50cm, 고압: 60cm', '저압: 30cm, 고압: 40cm', '저압: 80cm, 고압: 100cm'], ans: 0, exp: '기타 시설물과의 기본 이격거리는 저압 60cm 이상(고압절연전선 30cm), 고압 80cm 이상(케이블 40cm)입니다.' },
+      { id: 24, set: 1, group: 'general', cat: '보호망', q: '특고압 가공전선이 저·고압 가공전선이나 약전류전선과 교차할 때 제2종 특고압 보안공사 대신 시설하는 보호망의 기준으로 옳지 않은 것은?', opts: ['외주 및 직하의 선 굵기는 5mm 이상 경동선을 사용한다.', '기타 부분의 선 굵기는 4mm 이상을 사용한다.', '보호망을 구성하는 선 간격은 1.5m 이하로 한다.', '보호망의 외주 선은 3.2mm 이상 연동선을 사용한다.'], ans: 3, exp: '보호망의 외주(외부테두리선)와 직하(특고압 바로 아래)의 선 굵기는 5mm 이상 경동선, 기타선은 4mm 이상, 선 간격은 1.5m 이하입니다.' },
+      { id: 25, set: 1, group: 'general', cat: '25kV특고압(표)', q: '15kV 초과 25kV 이하(22.9kV) 특고압 가공전선로에서 중성선 다중접지 시 각 접지점의 개별저항과 1km마다 합성저항값은 각각 몇 Ω 이하인가?', opts: ['개별저항: 300Ω, 합성저항: 15Ω', '개별저항: 300Ω, 합성저항: 30Ω', '개별저항: 150Ω, 합성저항: 15Ω', '개별저항: 100Ω, 합성저항: 10Ω'], ans: 0, exp: '15~25kV 이하에서는 접지극 간격 150m 이하, 각 접지점 개별저항 300Ω 이하, 1km마다 합성저항값은 15Ω 이하(15kV 이하는 30Ω 이하)입니다.' },
+      { id: 26, set: 1, group: 'general', cat: '인입선', q: '저압 인입선의 기본 전선 굵기와 경간 15m 이하일 때 사용할 수 있는 전선 굵기는 각각 몇 mm 이상인가?', opts: ['기본: 2.6mm, 경간 15m 이하: 2.0mm', '기본: 3.2mm, 경간 15m 이하: 2.6mm', '기본: 4.0mm, 경간 15m 이하: 3.2mm', '기본: 2.0mm, 경간 15m 이하: 1.6mm'], ans: 0, exp: '저압 인입선은 2.6mm 이상(절연전선·케이블·다심형 전선)이며 경간 15m 이하일 때 2mm 전선 사용이 가능합니다.' },
+      { id: 27, set: 1, group: 'general', cat: '지중전선로(도표)', q: '다음 중 지중전선로의 케이블 매설방법 3가지에 해당하지 않는 것은?', opts: ['직접매설식', '관로식', '암거식', '가공조가식'], ans: 3, exp: '지중전선로 케이블 매설방법은 1. 직접매설식, 2. 관로식, 3. 암거식 3가지입니다.' },
+      { id: 28, set: 1, group: 'general', cat: '지중전선로', q: '직접매설식으로 지중전선로를 시설할 때 중량물의 압력을 받지 않는 장소와 받는 장소의 매설깊이는 각각 몇 m 이상인가?', opts: ['압력 없음: 0.6m, 압력 있음: 1.0m', '압력 없음: 0.5m, 압력 있음: 0.8m', '압력 없음: 0.8m, 압력 있음: 1.2m', '압력 없음: 1.0m, 압력 있음: 1.5m'], ans: 0, exp: '직접매설식 매설깊이는 압력이 없으면 0.6m 이상, 차량 등 중량물의 압력이 있으면 1.0m 이상입니다.' },
+      { id: 29, set: 1, group: 'general', cat: '지중전선로', q: '지중전선로의 케이블 가압 시험 시 유압·수압 및 기압의 시험 배수와 압력관의 적합한 눈금 기준은?', opts: ['유압·수압 1.5배, 기압 1.25배(10분간), 눈금 294kPa 이상', '유압·수압 1.25배, 기압 1.5배(10분간), 눈금 294kPa 이상', '유압·수압 1.5배, 기압 1.1배(10분간), 눈금 196kPa 이상', '유압·수압 2.0배, 기압 1.5배(5분간), 눈금 294kPa 이상'], ans: 0, exp: '케이블 가압 시험은 유압·수압 1.5배, 기압 1.25배로 10분간 시험하며 압력관의 적합한 눈금은 294kPa 이상입니다.' },
+      { id: 30, set: 1, group: 'general', cat: '발전소·변전소(표)', q: '발전소·변전소 울타리 및 담의 최소 높이와 맨 아래 빈틈의 최대 허용치는 각각 얼마인가?', opts: ['울타리 높이: 2m 이상, 맨 아래 빈틈: 15cm 이하', '울타리 높이: 1.8m 이상, 맨 아래 빈틈: 10cm 이하', '울타리 높이: 2.5m 이상, 맨 아래 빈틈: 15cm 이하', '울타리 높이: 2m 이상, 맨 아래 빈틈: 20cm 이하'], ans: 0, exp: '울타리와 담의 높이는 2m 이상, 맨 아래의 빈틈은 15cm 이하이어야 합니다.' },
+      { id: 31, set: 1, group: 'general', cat: '기계기구보호', q: '발전기의 보호장치 시설 기준으로 용량에 상관없이 모든 발전기를 자동으로 차단해야 하는 경우는?', opts: ['과전류 및 과전압 발생 시', '내부고장 발생 시', '수차 유압이 현저히 저하 시', '증기터빈 온도 현저히 상승 시'], ans: 0, exp: '모든 발전기는 용량과 상관없이 과전류·과전압 시 자동차단해야 합니다. 내부고장은 10,000kVA 이상, 수차 유압 저하는 500kVA 이상입니다.' },
+      { id: 32, set: 1, group: 'general', cat: '수소냉각발전기', q: '수소 냉각식 발전기의 안전 시설 기준으로 수소 순도가 몇 % 이하로 저하 시 경보하는 장치를 시설해야 하는가?', opts: ['70% 이하', '80% 이하', '85% 이하', '90% 이하'], ans: 2, exp: '수소는 순도 50~70%에서 공기와 혼합 시 폭발 위험이 있으므로 순도가 85% 이하로 저하 시 경보하는 장치를 설치해야 합니다.' },
+      { id: 33, set: 1, group: 'general', cat: '혼촉위험방지', q: '고압·특고압과 저압의 혼촉에 의한 위험방지를 위해 변압기 2차측 중성선을 접지할 때, 차단기 동작시간이 1초 초과 2초 이내인 경우 접지저항 R[Ω]의 계산식은?', opts: ['R = 150 / I', 'R = 300 / I', 'R = 600 / I', 'R = 100 / I'], ans: 1, exp: '접지저항 R은 차단기가 없을 때 150/I, 차단기 동작 2초 이내일 때 300/I, 차단기 동작 1초 이내일 때 600/I 이하입니다.' },
+      { id: 34, set: 1, group: 'general', cat: '아크기계기구(표)', q: '개폐장치(CB, PF, DS)의 단락전류 차단 능력과 소호능력(아크 소멸 능력)이 바르게 짝지어진 것은?', opts: ['CB: 단락차단 O, 소호능력 O', 'PF: 단락차단 O, 소호능력 O', 'DS: 단락차단 O, 소호능력 X', 'CB: 단락차단 X, 소호능력 O'], ans: 0, exp: 'CB(차단기)는 단락전류 차단 O·소호능력 O, PF(전력용 퓨즈)는 단락전류 차단 O·소호능력 X, DS(단로기)는 단락전류 차단 X·소호능력 X입니다.' },
+      { id: 35, set: 1, group: 'general', cat: '아크기계기구', q: '정전 시(전원 차단 시)와 급전 시(전원 공급 시) 단로기(DS)와 차단기(CB)의 올바른 조작 순서는?', opts: ['정전 시: CB(Off) → DS(Off), 급전 시: DS(On) → CB(On)', '정전 시: DS(Off) → CB(Off), 급전 시: CB(On) → DS(On)', '정전 시: CB(Off) → DS(Off), 급전 시: CB(On) → DS(On)', '정전 시: DS(Off) → CB(Off), 급전 시: DS(On) → CB(On)'], ans: 0, exp: '단로기(DS)는 소호능력이 없으므로 정전 시 CB를 먼저 차단한 후 DS를 개방하고, 급전 시 DS를 먼저 투입한 후 CB를 투입합니다.' },
+      { id: 36, set: 1, group: 'general', cat: '아크기계기구', q: '고압 및 특고압 개폐장치와 가연성 물체(목재의 벽 등) 사이의 최소 이격거리가 바르게 짝지어진 것은?', opts: ['고압: 1m 이상, 특고압: 2m 이상', '고압: 0.5m 이상, 특고압: 1m 이상', '고압: 1.5m 이상, 특고압: 3m 이상', '고압: 2m 이상, 특고압: 3m 이상'], ans: 0, exp: '아크를 발생하는 고압 개폐장치는 가연성 물체와 1m 이상, 특고압 개폐장치는 2m 이상 이격해야 합니다.' },
+      { id: 37, set: 1, group: 'special', cat: '[전기철도설비]', q: '전기철도설비에서 전차선 등과 식물 사이의 이격거리는 몇 m 이상이어야 하는가?', opts: ['2m', '3m', '4m', '5m'], ans: 3, exp: '전기철도설비의 전차선 등과 식물 사이의 이격거리는 5m 이상입니다.' },
+      { id: 38, set: 1, group: 'special', cat: '[분산형전원·ESS]', q: '전력계통에 연계되는 분산형 전원설비에서 계통 연계지점의 연결 상태 감시 또는 유효·무효전력, 전압 측정을 해야 하는 용량 기준은?', opts: ['50kVA 이상', '100kVA 이상', '250kVA 이상', '500kVA 이상'], ans: 2, exp: '분산형 전원설비의 용량이 250kVA 이상인 경우 계통 연계지점의 연결 상태 감시 또는 유효전력, 무효전력, 전압 측정을 해야 합니다.' },
+      { id: 39, set: 1, group: 'special', cat: '[태양광발전설비]', q: '옥외에 시설하는 태양광발전설비 전력변환장치(PCS)의 최소 방수등급과 주택 옥내전로의 직류 대지전압 제한은?', opts: ['방수등급 IPX4 이상, 직류 600V까지', '방수등급 IPX2 이상, 직류 300V까지', '방수등급 IPX5 이상, 직류 750V까지', '방수등급 IPX4 이상, 직류 1,000V까지'], ans: 0, exp: '태양광발전설비의 옥외 PCS는 방수등급 IPX4 이상이어야 하며, 주택 옥내전로의 대지전압 제한은 직류 600V까지 적용됩니다.' },
+      { id: 40, set: 1, group: 'special', cat: '[풍력·연료전지]', q: '풍력발전설비에서 나셀 내부 화재 발생 시 자동 소화설비를 시설해야 하는 풍력터빈 용량 기준과 피뢰설비의 피뢰레벨 등급은?', opts: ['500kW 이상, 피뢰레벨 1등급', '100kW 이상, 피뢰레벨 2등급', '250kW 이상, 피뢰레벨 1등급', '1,000kW 이상, 피뢰레벨 3등급'], ans: 0, exp: '500kW 이상의 풍력터빈은 나셀 내부 자동소화설비를 시설해야 하며, 풍력발전설비 피뢰레벨은 1등급을 적용합니다.' },
+
+      // ==================== 2회차 (41 ~ 80번) ====================
+      { id: 41, set: 2, group: 'general', cat: '전선로·지지물', q: '다음 중 전주의 종류에 속하지 않는 것은?', opts: ['목주', '철주', '철근콘크리트주(CP주)', '강관철탑'], ans: 3, exp: '지지물은 철탑과 전주로 구분되며, 전주에는 목주, 철주, 철근콘크리트주(=CP주)가 있습니다.' },
+      { id: 42, set: 2, group: 'general', cat: '풍압하중', q: '풍압하중의 종류 및 적용방법에 관한 설명으로 옳은 것은?', opts: ['갑종은 저온계절에 빙설이 많은 지역에 적용한다.', '빙설이 많지 않은 지역의 저온계절에는 병종 풍압하중을 적용한다.', '빙설이 많은 지역의 고온계절에는 을종 풍압하중을 적용한다.', '인가가 연접된 지역에는 갑종 풍압하중을 적용한다.'], ans: 2, exp: '빙설이 많지 않은 지역은 고온: 갑종 / 저온: 병종, 빙설이 많은 지역은 고온: 갑종 / 저온: 을종, 인가가 연접된 지역은 병종을 적용합니다.' },
+      { id: 43, set: 2, group: 'general', cat: '풍압하중', q: '갑종 풍압하중 기준값 중 다도체(복도체)와 단도체(기타)의 값은 각각 몇 Pa인가?', opts: ['다도체: 666Pa, 단도체: 745Pa', '다도체: 745Pa, 단도체: 666Pa', '다도체: 588Pa, 단도체: 1,039Pa', '다도체: 1,196Pa, 단도체: 1,627Pa'], ans: 0, exp: '갑종 풍압하중은 다도체(복도체) 666Pa, 단도체(기타) 745Pa, 애자장치 1,039Pa입니다.' },
+      { id: 44, set: 2, group: 'general', cat: '매설깊이', q: '안전율을 고려하지 않을 때 지지물의 전체 길이가 16m 초과 20m 이하이고 하중 6.8kN 이하인 경우 매설깊이는 몇 m 이상이어야 하는가?', opts: ['2.0m', '2.5m', '2.8m', '3.0m'], ans: 2, exp: '길이 16m 초과 20m 이하·하중 6.8kN 이하일 때 매설깊이는 2.8m 이상입니다. (길이 14~20m, 하중 6.8kN 초과 9.8kN 이하일 때도 2.8m 이상)' },
+      { id: 45, set: 2, group: 'general', cat: '지선시설', q: '도로를 횡단하여 지선을 시설할 때 지표상 높이는 몇 m 이상이어야 하는가? (단, 교통에 지장이 없는 경우 예외 높이도 함께 고른 것은?)', opts: ['5m 이상 (교통 지장 없을 시 4.5m)', '6m 이상 (교통 지장 없을 시 5.0m)', '4.5m 이상 (교통 지장 없을 시 4.0m)', '5.5m 이상 (교통 지장 없을 시 5.0m)'], ans: 0, exp: '도로횡단 지선의 지표상 높이는 5m 이상이며, 교통에 지장이 없는 경우 4.5m까지 낮출 수 있습니다.' },
+      { id: 46, set: 2, group: 'general', cat: '유도장해', q: '저압 및 고압 가공전선이 약전류전선(통신선)과 병행 시설될 때 유도장해 방지를 위한 최소 이격거리는 몇 m 이상인가?', opts: ['1m', '1.5m', '2m', '3m'], ans: 2, exp: '저압 및 고압 가공전선과 통신선 병행 시 유도전류 발생을 줄이기 위해 2m 이상 이격해야 합니다.' },
+      { id: 47, set: 2, group: 'general', cat: '가공케이블', q: '가공케이블 시설에 사용하는 조가용선(보조선)의 규격과 동선 사용 시 안전율은 얼마인가?', opts: ['아연도금 강연선 22㎟ 이상, 안전율 2.2 이상', '경동연선 22㎟ 이상, 안전율 2.5 이상', '아연도금 강연선 38㎟ 이상, 안전율 2.0 이상', '아연도금 강연선 14㎟ 이상, 안전율 2.2 이상'], ans: 0, exp: '가공케이블 조가용선은 아연도금 강연선 22㎟ 이상을 사용하며, 안전율은 동선 2.2 이상, 기타(알루미늄) 2.5 이상입니다.' },
+      { id: 48, set: 2, group: 'general', cat: '전선굵기', q: '사용전압 400V 초과 저압 가공전선과 고압 가공전선의 최소 굵기(경동선)가 바르게 짝지어진 것은?', opts: ['400V 초과 저압: 시내 5mm·시외 4mm, 고압: 5mm', '400V 초과 저압: 시내 4mm·시외 3.2mm, 고압: 4mm', '400V 초과 저압: 시내 5mm·시외 5mm, 고압: 6mm', '400V 초과 저압: 시내 3.2mm·시외 2.6mm, 고압: 5mm'], ans: 0, exp: '400V 초과 저압 가공전선은 시내 5mm·시외 4mm 이상, 고압 가공전선은 5mm 이상 경동선, 특고압은 22㎟ 이상 경동연선입니다.' },
+      { id: 49, set: 2, group: 'general', cat: '시설높이', q: '저압·고압 가공전선이 횡단보도교 위에 시설될 때 지표상 높이는 몇 m 이상인가? (단, 절연전선 사용 시 높이도 함께 고른 것은?)', opts: ['기본 3.5m 이상 (절연전선 사용 시 3m)', '기본 4.0m 이상 (절연전선 사용 시 3.5m)', '기본 5.0m 이상 (절연전선 사용 시 4.0m)', '기본 3.0m 이상 (절연전선 사용 시 2.5m)'], ans: 0, exp: '횡단보도교 위 저·고압 가공전선의 시설높이는 3.5m 이상이며 절연전선 사용 시 3m 이상입니다.' },
+      { id: 50, set: 2, group: 'general', cat: '시설높이(표)', q: '345kV 특고압 가공전선을 일반 장소(기본)에 시설할 때 지표상 최소 높이는 몇 m인가? (160kV 초과 시 10kV마다 1단, 단수×0.12m 적용)', opts: ['7.68m', '8.04m', '8.28m', '8.52m'], ans: 2, exp: '단수 = (345 - 160)/10 = 18.5 → 절상하여 19단. 시설높이 = 6 + (19 × 0.12) = 8.28m입니다.' },
+      { id: 51, set: 2, group: 'general', cat: '병가·공가', q: '특고압 가공전선과 저·고압 가공전선을 동일 지지물에 병가할 때, 사용전압별 최소 이격거리가 바르게 연결된 것은?', opts: ['22.9kV: 1m, 35kV 이하: 1.2m, 35kV 초과: 2m', '22.9kV: 0.5m, 35kV 이하: 1.0m, 35kV 초과: 1.5m', '22.9kV: 1.2m, 35kV 이하: 1.5m, 35kV 초과: 2.5m', '22.9kV: 1m, 35kV 이하: 2m, 35kV 초과: 3m'], ans: 0, exp: '특고압과 저·고압 병가 시 이격거리는 22.9kV일 때 1m 이상, 35kV 이하일 때 1.2m 이상, 35kV 초과 시 2m 이상입니다.' },
+      { id: 52, set: 2, group: 'general', cat: '병가·공가', q: '특고압 가공전선을 저·고압 가공전선과 병가하기 위한 특고압 가공전선로의 시설 조건으로 옳지 않은 것은?', opts: ['제2종 특고압 보안공사를 적용한다.', '인장강도 21.67kN 이상 또는 50㎟ 이상 경동선을 사용한다.', '철주, 철근콘크리트주, 철탑을 사용한다.', '목주를 사용하여 경간을 100m 이하로 시설한다.'], ans: 3, exp: '특고압 가공전선과 저·고압 병가 시 철주, 철근콘크리트주, 철탑만 사용 가능하며 목주는 사용 불가합니다.' },
+      { id: 53, set: 2, group: 'general', cat: '지지물종류', q: '특고압 지지물 중 전선로의 시작과 끝부분 등 한쪽에서 전선을 당기는 곳에 사용하는 지지물은 무엇인가?', opts: ['직선형(A형)', '각도형(B·C형)', '인류형(D형)', '내장형(E형)'], ans: 2, exp: '인류형(D형)은 한쪽에서 당기는 곳(전선로의 시작, 끝부분)에 사용하며, 내장형(E형)은 양쪽 경간차가 큰 장소나 불평등장력이 작용하는 곳에 사용합니다.' },
+      { id: 54, set: 2, group: 'general', cat: '경간제한(표)', q: '특고압 가공전선로를 시가지에 시설할 때 지지물별 경간 제한으로 옳은 것은?', opts: ['A종주: 75m, B종주: 150m, 철탑: 400m(전선간격 4m 미만 시 250m)', '목주: 75m, B종주: 150m, 철탑: 400m', 'A종주: 100m, B종주: 200m, 철탑: 500m', 'A종주: 75m, B종주: 250m, 철탑: 600m'], ans: 0, exp: '특고압 시가지 시설 시 목주는 사용불가이며, A종주 75m, B종주 150m, 철탑 400m(단, 전선간격 4m 미만이면 250m)입니다.' },
+      { id: 55, set: 2, group: 'general', cat: '보안공사', q: '건조물과 가공전선의 접근상태를 구분할 때 1차접근과 2차접근의 기준 거리는 몇 m인가?', opts: ['1차접근: 3m 이상, 2차접근: 3m 미만', '1차접근: 2m 이상, 2차접근: 2m 미만', '1차접근: 5m 이상, 2차접근: 5m 미만', '1차접근: 1.5m 이상, 2차접근: 1.5m 미만'], ans: 0, exp: '건조물과 가공전선의 거리에 따라 3m 이상은 1차접근상태, 3m 미만은 2차접근상태로 구분합니다.' },
+      { id: 56, set: 2, group: 'general', cat: '보안공사', q: '제1종 특고압 보안공사에서 사용전압별 최소 전선 굵기가 바르게 짝지어진 것은?', opts: ['100kV 미만: 55㎟, 100~300kV 미만: 150㎟, 300kV 초과: 200㎟', '100kV 미만: 38㎟, 100~300kV 미만: 95㎟, 300kV 초과: 150㎟', '100kV 미만: 55㎟, 100~300kV 미만: 100㎟, 300kV 초과: 150㎟', '100kV 미만: 22㎟, 100~300kV 미만: 55㎟, 300kV 초과: 150㎟'], ans: 0, exp: '제1종 특고압 보안공사의 전선 굵기는 100kV 미만 55㎟ 이상, 100~300kV 미만 150㎟ 이상, 300kV 초과 200㎟ 이상입니다.' },
+      { id: 57, set: 2, group: 'general', cat: '보안공사', q: '보안공사를 시행하더라도 일반 표준경간을 그대로 사용할 수 있는 전선 단면적 기준이 틀린 것은?', opts: ['저압 보안공사: 22㎟ 이상', '고압 보안공사: 38㎟ 이상', '제1종 특고압 보안공사: 150㎟ 이상', '제2종 특고압 보안공사: 55㎟ 이상'], ans: 3, exp: '제2종 특고압 보안공사에서 표준경간을 사용하려면 95㎟ 이상이어야 합니다. (제3종은 목주/A종주 38㎟, B종주/철탑 55㎟)' },
+      { id: 58, set: 2, group: 'general', cat: '이격거리', q: '345kV 가공전선이 건물 옥상(상부조영재) 위를 지나갈 때 가공전선과 건물 옥상 사이의 최소 이격거리는 몇 m인가? (35kV 초과 시 3 + 단수×0.15m)', opts: ['6.75m', '7.20m', '7.65m', '8.10m'], ans: 2, exp: '단수 = (345 - 35)/10 = 31단. 이격거리 = 3 + (31 × 0.15) = 7.65m입니다.' },
+      { id: 59, set: 2, group: 'general', cat: '이격거리', q: '154kV 특고압 가공전선과 식물 사이의 최소 이격거리는 몇 m인가? (60kV 초과 시 2 + 단수×0.12m)', opts: ['2.96m', '3.08m', '3.20m', '3.44m'], ans: 2, exp: '단수 = (154 - 60)/10 = 9.4 → 10단. 이격거리 = 2 + (10 × 0.12) = 3.20m입니다.' },
+      { id: 60, set: 2, group: 'general', cat: '25kV특고압', q: '15kV 초과 25kV 이하(22.9kV) 특고압 가공전선로에서 식물 및 안테나(나전선/특고압절연전선)와의 최소 이격거리는?', opts: ['식물: 1.5m, 안테나: 나전선 2m·특고압절연전선 1.5m', '식물: 2.0m, 안테나: 나전선 2.5m·특고압절연전선 2m', '식물: 1.2m, 안테나: 나전선 1.5m·특고압절연전선 1m', '식물: 1.0m, 안테나: 나전선 2m·특고압절연전선 1.2m'], ans: 0, exp: '22.9kV(15~25kV 이하)에서는 식물과의 이격거리 1.5m 이상, 안테나는 나전선 2m·특고압절연전선 1.5m 이상입니다.' },
+      { id: 61, set: 2, group: 'general', cat: '농사용·인입선', q: '농사용 저압 가공전선로의 시설 기준으로 옳지 않은 것은?', opts: ['전선의 인장강도는 1.38kN 이상, 지름 2mm 경동선이다.', '지표상 높이는 3.5m 이상이다.', '전선로 경간은 30m 이하이다.', '사용전압은 저압 또는 고압까지 허용된다.'], ans: 3, exp: '농사용 가공전선로는 사용전압이 저압에 한하며, 인장강도 1.38kN 이상, 지름 2mm 경동선, 높이 3.5m, 경간 30m 이하입니다.' },
+      { id: 62, set: 2, group: 'general', cat: '인입선', q: '저압 연접인입선의 시설 제한 기준으로 옳은 것은?', opts: ['인입선에서 분기하여 100m 이하로 연결하며 폭 5m 초과 도로 횡단 불가', '인입선에서 분기하여 150m 이하로 연결하며 폭 6m 초과 도로 횡단 불가', '인입선에서 분기하여 100m 이하로 연결하며 옥내 통과 가능', '인입선에서 분기하여 50m 이하로 연결하며 폭 5m 초과 도로 횡단 가능'], ans: 0, exp: '저압 연접인입선은 100m 이하로 연결해야 하고, 폭 5m를 초과하는 도로를 횡단할 수 없으며, 옥내를 통과해서는 안 됩니다.' },
+      { id: 63, set: 2, group: 'general', cat: '지중전선로', q: '관로식 지중전선로에서 땅속에 묻힌 함을 무엇이라 하며, 함의 크기가 몇 ㎥ 이상이면 통풍장치를 설치해야 하는가?', opts: ['지중함, 1㎥ 이상', '맨홀함, 2㎥ 이상', '접속함, 0.5㎥ 이상', '배전함, 1.5㎥ 이상'], ans: 0, exp: '땅속에 묻힌 함을 "지중함"이라 하며, 지중함이 1㎥ 이상이면 통풍장치를 설치해야 합니다.' },
+      { id: 64, set: 2, group: 'general', cat: '지중전선로', q: '특고압 지중전선과 유독성·가연성 관 및 기타관(수도관)의 이격거리는 각각 몇 m(cm) 이상인가?', opts: ['유독성·가연성관: 1m, 기타관: 30cm', '유독성·가연성관: 60cm, 기타관: 30cm', '유독성·가연성관: 1m, 기타관: 60cm', '유독성·가연성관: 2m, 기타관: 50cm'], ans: 0, exp: '특고압 지중전선은 유독성·가연성관과 1m 이상(1m 미만 시 격벽 설치), 기타관(수도관)과는 30cm 이상 이격합니다.' },
+      { id: 65, set: 2, group: 'general', cat: '터널·수상전선로', q: '수상전선로의 접속점 높이 기준으로 육상에서 접속될 때와 수상에서 접속될 때(저압/고압)가 바르게 짝지어진 것은?', opts: ['육상: 5m 이상, 수상: 저압 4m·고압 5m', '육상: 4m 이상, 수상: 저압 3.5m·고압 4.5m', '육상: 6m 이상, 수상: 저압 5m·고압 6m', '육상: 5m 이상, 수상: 저압 3m·고압 4m'], ans: 0, exp: '수상전선로 접속점은 육상 접속 시 5m 이상, 수상 접속 시 저압 4m·고압 5m 이상입니다.' },
+      { id: 66, set: 2, group: 'general', cat: '발전소·변전소(표)', q: '345kV 변압기와 담(울타리) 사이의 수평 간격이 4m인 경우, 담의 최소 높이는 얼마 이상이어야 하는가? (160kV 초과 시 합계 = 6 + 단수×0.12m)', opts: ['3.88m', '4.04m', '4.28m', '4.52m'], ans: 2, exp: '단수 = (345-160)/10 = 18.5 → 19단. 울타리 높이+간격 합계 = 6 + (19×0.12) = 8.28m이므로 담 최소높이는 8.28 - 4 = 4.28m입니다.' },
+      { id: 67, set: 2, group: 'general', cat: '기계기구보호', q: '조상설비(전력용 콘덴서, 분로리액터)의 보호장치 기준으로 용량 15,000kVA 이상일 때 자동차단해야 하는 요소 3가지는?', opts: ['내부고장, 과전류, 과전압', '내부고장, 과전류, 온도상승', '과전류, 과전압, 유압저하', '내부고장, 지락, 주파수저하'], ans: 0, exp: '조상설비는 15,000kVA 미만 시 내부고장·과전류에서 자동차단하며, 15,000kVA 이상 시 내부고장·과전류·과전압에서 자동차단합니다.' },
+      { id: 68, set: 2, group: 'general', cat: '계측장치', q: '동기발전기의 병렬운전 조건 5가지에 해당하지 않는 것은?', opts: ['기전력의 크기가 같을 것', '기전력의 위상이 같을 것', '기전력의 주파수와 파형이 같을 것', '발전기의 정격용량과 역률이 같을 것'], ans: 3, exp: '동기발전기 병렬운전 조건은 기전력의 크기, 위상, 주파수, 파형, 상회전방향 5가지가 동일해야 합니다.' },
+      { id: 69, set: 2, group: 'general', cat: '전력보안통신', q: '가공전선로 지지물에 시설하는 첨가통신선의 조가선 굵기와 2조까지 시설 시 최소 이격거리는?', opts: ['조가선 38㎟, 이격거리 30cm 이상', '조가선 22㎟, 이격거리 20cm 이상', '조가선 38㎟, 이격거리 50cm 이상', '조가선 55㎟, 이격거리 30cm 이상'], ans: 0, exp: '첨가통신선 조가선은 38㎟ 아연도강연선을 사용하며 2조까지 시설 가능하고 이격거리는 30cm 이상입니다.' },
+      { id: 70, set: 2, group: 'general', cat: '혼촉위험방지', q: '특고압과 고압의 혼촉에 의한 위험방지를 위해 2차측에 설치하는 방전장치 또는 피뢰기의 접지저항은 몇 Ω 이하인가?', opts: ['5Ω', '10Ω', '30Ω', '100Ω'], ans: 1, exp: '특고압과 고압 혼촉 방지용 방전장치 또는 피뢰기의 접지저항은 10Ω 이하이며, 사용전압 3배 이하 전압 혼촉 시 설치합니다.' },
+      { id: 71, set: 2, group: 'general', cat: '특고압변압기', q: '특고압을 고압을 거치지 않고 직접 저압으로 변성(직강압방식)할 수 있는 경우에 해당하지 않는 것은?', opts: ['큰 전류를 소비하기 위한 변압기(전기로)', '발전소·변전소 등의 소내용 변압기', '철도 신호회로에 전기를 공급하는 변압기', '일반 주택가 공동배전용 주상변압기'], ans: 3, exp: '직강압방식은 ① 큰 전류를 소비하는 전기로용 변압기, ② 소내용 변압기, ③ 철도 신호회로용 변압기에 한해 허용됩니다.' },
+      { id: 72, set: 2, group: 'general', cat: '고주파이용설비', q: '고주파 이용 전기설비에서 고주파로 인해 전류가 흐를 때 고주파 전류의 허용한도는 몇 dB인가?', opts: ['-10dB', '-20dB', '-30dB', '-40dB'], ans: 2, exp: '고주파 이용 전기설비에서 고주파 전류의 허용한도는 -30dB입니다.' },
+      { id: 73, set: 2, group: 'general', cat: '아크기계기구', q: '아크를 발생하는 고압 및 특고압 개폐장치와 가연성 물체(목재의 벽 등) 사이의 최소 이격거리는 각각 몇 m 이상인가?', opts: ['고압: 1m, 특고압: 2m', '고압: 0.5m, 특고압: 1m', '고압: 1.5m, 특고압: 3m', '고압: 2m, 특고압: 3m'], ans: 0, exp: '개폐장치와 가연성 물체의 이격거리는 고압 1m 이상, 특고압 2m 이상입니다.' },
+      { id: 74, set: 2, group: 'general', cat: '아크기계기구', q: '전력용 퓨즈(PF) 중 포장퓨즈와 비포장퓨즈의 정격전류 내력 및 정격전류 2배에서의 용단시간이 바르게 짝지어진 것은?', opts: ['포장: 1.3배 견딤·120분 용단, 비포장: 1.25배 견딤·2분 용단', '포장: 1.25배 견딤·2분 용단, 비포장: 1.3배 견딤·120분 용단', '포장: 1.5배 견딤·60분 용단, 비포장: 1.25배 견딤·5분 용단', '포장: 1.3배 견딤·60분 용단, 비포장: 1.2배 견딤·2분 용단'], ans: 0, exp: '포장퓨즈는 정격전류 1.3배까지 견디고 2배에서 120분 안에 용단되며, 비포장퓨즈는 1.25배까지 견디고 2배에서 2분 안에 용단됩니다.' },
+      { id: 75, set: 2, group: 'general', cat: '과전류차단기', q: '다음 중 과전류 차단기의 시설이 제한(금지)되는 곳에 해당하는 것은?', opts: ['접지공사의 접지도체 및 다선식 전로의 중성선', '전동기 주회로의 전원 인입측', '옥내 분기회로의 비접지측 전선', '변압기 1차측 전선로'], ans: 0, exp: '접지공사의 접지도체와 다선식 전로의 중성선에는 과전류 차단기 시설이 제한됩니다.' },
+      { id: 76, set: 2, group: 'general', cat: '전선로·지지물', q: '다음 중 전선로의 종류에 해당하지 않는 것은?', opts: ['옥상전선로', '옥측전선로', '수상전선로', '지중관로전선로'], ans: 3, exp: '전선로의 종류에는 가공전선로, 지중전선로, 옥상전선로, 옥측전선로, 수상전선로, 수저전선로, 터널전선로가 있습니다.' },
+      { id: 77, set: 2, group: 'special', cat: '[전기철도설비(표)]', q: '교류전기철도 급전시스템의 시간조건별 최대허용접촉전압(실효값)이 바르게 짝지어진 것은?', opts: ['순시(t≤0.5초): 670V, 일시적(0.5<t≤300초): 65V, 영구적(t>300초): 60V', '순시(t≤0.5초): 535V, 일시적(0.5<t≤300초): 150V, 영구적(t>300초): 120V', '순시(t≤0.5초): 670V, 일시적(0.5<t≤300초): 150V, 영구적(t>300초): 60V', '순시(t≤0.5초): 535V, 일시적(0.5<t≤300초): 65V, 영구적(t>300초): 25V'], ans: 0, exp: '교류전기철도의 최대허용접촉전압은 순시 670V, 일시적 65V, 영구적 60V입니다. (작업장 등은 25V)' },
+      { id: 78, set: 2, group: 'special', cat: '[분산형전원·ESS]', q: '전용 건물 이외의 장소에 20kWh를 초과하는 리튬·나트륨·레독스플로우 계열 이차전지(ESS)를 시설할 때 직렬연결용량 및 총용량 한도는?', opts: ['직렬연결용량 50kWh 이하, 총용량 600kWh 이하', '직렬연결용량 100kWh 이하, 총용량 1,000kWh 이하', '직렬연결용량 30kWh 이하, 총용량 500kWh 이하', '직렬연결용량 50kWh 이하, 총용량 300kWh 이하'], ans: 0, exp: '전용 건물 이외의 장소에서는 내화구조(옥상 설치 불가)로 하며 직렬연결용량 50kWh 이하, 총용량 600kWh 이하, 랙 간 및 벽면 이격거리 1m 이상입니다.' },
+      { id: 79, set: 2, group: 'special', cat: '[태양광발전설비]', q: '태양광발전설비의 태양전지 모듈 및 전력변환장치(PCS) 시설 기준으로 옳지 않은 것은?', opts: ['각 직렬군은 동일한 단락전류를 가진 모듈로 구성한다.', '1대 인버터에 연결된 직렬군이 2병렬 이상일 경우 출력전압 및 전류가 동일하도록 배열한다.', '각 직렬군의 태양전지 개방전압은 인버터 입력전압 범위 이내여야 한다.', '어레이에서 전력변환장치에 이르는 전로에는 개폐기를 생략한다.'], ans: 3, exp: '태양광발전설비에서는 어레이에서 전력변환장치(PCS)에 이르는 전로에 어레이 출력 개폐기를 반드시 시설해야 합니다.' },
+      { id: 80, set: 2, group: 'special', cat: '[연료전지설비]', q: '연료전지설비의 내압시험 및 기밀시험 기준으로 최고 사용 압력(0.1MPa)의 몇 배 압력으로 시험해야 하는가?', opts: ['내압시험: 수압 1.5배·기압 1.25배(10분간), 기밀시험: 기압 1.1배', '내압시험: 수압 1.25배·기압 1.1배(10분간), 기밀시험: 기압 1.5배', '내압시험: 수압 2.0배·기압 1.5배(5분간), 기밀시험: 기압 1.2배', '내압시험: 수압 1.5배·기압 1.25배(30분간), 기밀시험: 기압 1.05배'], ans: 0, exp: '연료전지설비는 최고 사용 압력(0.1MPa)의 1.5배 수압 또는 1.25배 기압으로 10분간 내압시험, 1.1배 기압으로 기밀시험을 합니다.' },
+
+      // ==================== 3회차 (81 ~ 120번) ====================
+      { id: 81, set: 3, group: 'general', cat: '풍압하중', q: '갑종 풍압하중의 기준값 중 애자장치와 완금류(단일재 / 기타)의 값이 바르게 짝지어진 것은?', opts: ['애자장치: 1,039Pa, 완금류(단일재): 1,196Pa, 완금류(기타): 1,627Pa', '애자장치: 1,117Pa, 완금류(단일재): 1,255Pa, 완금류(기타): 1,627Pa', '애자장치: 745Pa, 완금류(단일재): 1,039Pa, 완금류(기타): 1,196Pa', '애자장치: 1,039Pa, 완금류(단일재): 1,627Pa, 완금류(기타): 1,196Pa'], ans: 0, exp: '갑종 풍압하중은 애자장치 1,039Pa, 완금류 단일재 1,196Pa, 완금류 기타 1,627Pa입니다.' },
+      { id: 82, set: 3, group: 'general', cat: '풍압하중', q: '다음 중 병종 풍압하중을 적용하는 대상 및 지역에 해당하지 않는 것은?', opts: ['인가가 많이 연접된 장소', '빙설이 많지 않은 지역의 저온계절', '빙설이 많은 지역의 저온계절', '인가가 연접된 지역의 지지물, 가섭선, 애자장치, 완금류'], ans: 2, exp: '빙설이 많은 지역의 저온계절에는 을종 풍압하중을 적용합니다.' },
+      { id: 83, set: 3, group: 'general', cat: '매설깊이', q: '안전율을 고려하지 않을 때 전체 길이가 15m 이하이고 하중 6.8kN 이하인 지지물의 매설깊이 기준은?', opts: ['전체길이 × 1/6 이상', '전체길이 × 1/5 이상', '2.5m 이상', '2.8m 이상'], ans: 0, exp: '전체 길이 16m 이하·하중 6.8kN 이하일 때 길이가 15m 이하인 경우 전체길이 × 1/6 이상 매설합니다.' },
+      { id: 84, set: 3, group: 'general', cat: '지선시설', q: '다음 중 지선의 시설 목적에 해당하지 않는 것은?', opts: ['지지물의 강도 보강', '전선로의 안전성 증가', '불평형 장력 감소', '직격뢰로부터 선로 보호'], ans: 3, exp: '직격뢰로부터 선로를 보호하는 것은 가공지선의 목적이며, 지선은 지지물 강도 보강, 안전성 증가, 불평형 장력 감소를 위해 시설합니다.' },
+      { id: 85, set: 3, group: 'general', cat: '가공지선', q: '가공지선의 안전율 기준으로 동선과 기타(알루미늄 등)의 최소 안전율은 각각 얼마 이상인가?', opts: ['동선: 2.2, 기타: 2.5', '동선: 2.0, 기타: 2.2', '동선: 2.5, 기타: 3.0', '동선: 1.5, 기타: 2.0'], ans: 0, exp: '가공케이블 조가용선과 가공지선의 안전율은 모두 동선 2.2 이상, 기타(알루미늄) 2.5 이상입니다.' },
+      { id: 86, set: 3, group: 'general', cat: '전선굵기', q: '특고압 가공전선의 일반 장소 최소 굵기(경동연선)는 몇 ㎟ 이상인가?', opts: ['14㎟', '22㎟', '38㎟', '55㎟'], ans: 1, exp: '특고압 가공전선은 일반 장소에서 22㎟ 이상 경동연선을 사용합니다.' },
+      { id: 87, set: 3, group: 'general', cat: '시설높이(표)', q: '특고압 가공전선로를 시가지에 시설할 때 35kV 이하 일반 전선 사용 시 지표상 최소 높이는 몇 m인가?', opts: ['8m', '9m', '10m', '12m'], ans: 2, exp: '시가지에서 35kV 이하 특고압 가공전선의 시설높이는 10m 이상이며, 절연전선 사용 시 8m 이상입니다.' },
+      { id: 88, set: 3, group: 'general', cat: '병가·공가', q: '특고압 가공전선과 통신선을 동일 지지물에 공용설치(공가)할 때 최소 이격거리는 몇 m 이상인가? (단, 케이블 사용 시 이격거리도 함께 고른 것은?)', opts: ['일반: 2m 이상 (케이블 사용 시 50cm 이상)', '일반: 1.5m 이상 (케이블 사용 시 30cm 이상)', '일반: 1.2m 이상 (케이블 사용 시 60cm 이상)', '일반: 2.5m 이상 (케이블 사용 시 80cm 이상)'], ans: 0, exp: '특고압과 통신선 공가 시 이격거리는 2m 이상이며, 케이블 사용 시 50cm 이상입니다.' },
+      { id: 89, set: 3, group: 'general', cat: '지지물종류', q: '수평각도가 3°를 초과할 때 사용하는 각도형 특고압 지지물의 구분으로 옳은 것은?', opts: ['B형: 경각도, C형: 중각도', 'B형: 중각도, C형: 경각도', 'A형: 경각도, B형: 중각도', 'D형: 경각도, E형: 중각도'], ans: 0, exp: '각도형 지지물은 수평각도 3° 초과 시 사용하며 B형은 경각도, C형은 중각도 지지물입니다.' },
+      { id: 90, set: 3, group: 'general', cat: '경간제한', q: '장경간을 사용할 때 고압 가공전선과 특고압 가공전선의 최소 단면적 기준은 각각 몇 ㎟ 이상인가?', opts: ['고압: 22㎟, 특고압: 50㎟', '고압: 14㎟, 특고압: 38㎟', '고압: 38㎟, 특고압: 55㎟', '고압: 22㎟, 특고압: 95㎟'], ans: 0, exp: '장경간 사용 시 조건은 고압 단면적 22㎟ 이상, 특고압 단면적 50㎟ 이상입니다.' },
+      { id: 91, set: 3, group: 'general', cat: '보안공사', q: '저압 및 고압 보안공사 시 전선의 최소 굵기 및 인장강도 기준으로 옳지 않은 것은?', opts: ['400V 이하 저압 보안공사: 4mm 이상', '400V 초과 저압 보안공사: 5mm 이상', '고압 보안공사: 5mm 이상, 인장강도 8.01kN 이상', '400V 이하 저압 보안공사: 3.2mm 이상'], ans: 3, exp: '400V 이하 저압 보안공사 시 전선은 4mm 이상이어야 합니다. (기본값이 나전선 3.2mm, 절연전선 2.6mm)' },
+      { id: 92, set: 3, group: 'general', cat: '보안공사', q: '목주 사용 시 저압 및 고압의 기본 안전율과 보안공사 시 안전율이 바르게 짝지어진 것은?', opts: ['저압(기본 1.2 → 보안 1.5), 고압(기본 1.3 → 보안 1.5)', '저압(기본 1.3 → 보안 1.5), 고압(기본 1.5 → 보안 2.0)', '저압(기본 1.5 → 보안 2.0), 고압(기본 1.5 → 보안 2.0)', '저압(기본 1.2 → 보안 1.3), 고압(기본 1.3 → 보안 1.5)'], ans: 0, exp: '목주 안전율은 저압 1.2(보안공사 시 1.5), 고압 1.3(보안공사 시 1.5)이며, 말구지름은 저압 보안공사 시 12cm 이상, 고압은 기본·보안 모두 12cm 이상입니다.' },
+      { id: 93, set: 3, group: 'general', cat: '보안공사(표)', q: '보안공사 시 경간 제한 표에서 B종주와 철탑의 보안공사 경간 제한 값이 바르게 짝지어진 것은?', opts: ['B종주(저·고압·1종: 150m, 2·3종: 200m), 철탑(모두 400m)', 'B종주(저·고압: 150m, 1·2·3종: 200m), 철탑(모두 500m)', 'B종주(모두 150m), 철탑(1종: 300m, 나머지: 400m)', 'B종주(저·고압·1종: 100m, 2·3종: 150m), 철탑(모두 400m)'], ans: 0, exp: '보안공사 시 경간 제한은 B종주가 저·고압·1종 150m, 2종·3종 200m이며, 철탑은 저압·고압·1·2·3종 모두 400m입니다.' },
+      { id: 94, set: 3, group: 'general', cat: '이격거리', q: '35kV 이하 특고압 가공전선과 상부조영재(지붕) 윗부분 및 옆면·아랫면의 이격거리(케이블 사용 시 기준 포함)로 옳은 것은?', opts: ['윗부분: 3m(케이블 1.2m), 옆면·아랫면: 3m(케이블 0.5m)', '윗부분: 2m(케이블 1.0m), 옆면·아랫면: 1.5m(케이블 0.4m)', '윗부분: 3m(케이블 1.5m), 옆면·아랫면: 1.5m(케이블 0.5m)', '윗부분: 3.5m(케이블 1.2m), 옆면·아랫면: 3m(케이블 0.6m)'], ans: 0, exp: '35kV 이하 특고압 가공전선과 상부조영재 이격거리는 윗부분 3m(케이블 1.2m), 옆면·아랫면 3m(케이블 0.5m) 이상입니다.' },
+      { id: 95, set: 3, group: 'general', cat: '이격거리', q: '고압 가공전선이 다른 고압 가공전선과 접근·교차 시 상호 간 이격거리와 다른 고압 가공전선 지지물과의 이격거리는 각각 몇 cm 이상인가?', opts: ['상호 간: 80cm, 지지물과: 60cm', '상호 간: 80cm, 지지물과: 50cm', '상호 간: 60cm, 지지물과: 30cm', '상호 간: 40cm, 지지물과: 30cm'], ans: 1, exp: '고압 가공전선 상호 간 이격거리는 80cm 이상, 다른 고압 가공전선로 지지물과의 이격거리는 60cm 이상입니다.' },
+      { id: 96, set: 3, group: 'general', cat: '25kV특고압', q: '15kV 이하 및 15~25kV 이하 특고압 가공전선로의 접지극 사이 간격은 각각 몇 m 이하인가?', opts: ['15kV 이하: 300m 이하, 15~25kV 이하: 150m 이하', '15kV 이하: 150m 이하, 15~25kV 이하: 300m 이하', '15kV 이하: 200m 이하, 15~25kV 이하: 100m 이하', '15kV 이하: 400m 이하, 15~25kV 이하: 200m 이하'], ans: 0, exp: '다중접지식 특고압 가공전선로의 접지극 간격은 15kV 이하에서 300m 이하, 15~25kV 이하에서 150m 이하입니다.' },
+      { id: 97, set: 3, group: 'general', cat: '인입선', q: '저압 인입선의 시설높이로 기본, 도로횡단, 철도횡단, 횡단보도교의 값이 바르게 연결된 것은?', opts: ['기본 4m, 도로횡단 5m, 철도횡단 6.5m, 횡단보도교 3m', '기본 5m, 도로횡단 6m, 철도횡단 6.5m, 횡단보도교 3.5m', '기본 4m, 도로횡단 6m, 철도횡단 6.5m, 횡단보도교 3.5m', '기본 3.5m, 도로횡단 5m, 철도횡단 6m, 횡단보도교 3m'], ans: 0, exp: '저압 인입선의 시설높이는 기본 4m, 도로횡단 5m, 철도횡단 6.5m, 횡단보도교 3m 이상입니다.' },
+      { id: 98, set: 3, group: 'general', cat: '인입선', q: '특고압 인입선 및 옥측·옥상전선로에 관한 설명으로 옳은 것은?', opts: ['옥측전선로와 가공인입선은 100kV 이하일 때 사용 가능하며, 옥상전선로는 절대 불가하다.', '옥상전선로와 옥측전선로 모두 100kV 이하일 때 사용 가능하다.', '특고압 가공인입선은 35kV 이하일 때만 사용 가능하다.', '고압 인입선은 4mm 이상 경동선을 사용하고 높이는 3.5m 이상이다.'], ans: 0, exp: '특고압은 옥측전선로·가공인입선이 100kV 이하일 때 가능하며 옥상전선로는 절대 불가합니다. (고압 인입선은 5mm 이상 경동선)' },
+      { id: 99, set: 3, group: 'general', cat: '지중전선로', q: '저·고압 지중전선과 약전류전선의 이격거리 및 특고압 지중전선과 약전류전선의 이격거리는 각각 몇 cm 이상인가?', opts: ['저·고압: 30cm, 특고압: 60cm', '저·고압: 20cm, 특고압: 40cm', '저·고압: 50cm, 특고압: 100cm', '저·고압: 30cm, 특고압: 100cm'], ans: 0, exp: '지중전선과 약전류전선의 이격거리는 저·고압 30cm 이상, 특고압 60cm 이상입니다.' },
+      { id: 100, set: 3, group: 'general', cat: '터널·수상전선로', q: '터널 안 전선로에서 저압 및 고압 전선의 시설높이와 사람이 상시 통행하는 터널 안 고압 전선로의 공사방법은?', opts: ['저압 높이 2.5m, 고압 높이 3m, 상시 통행 고압은 케이블공사', '저압 높이 2.0m, 고압 높이 2.5m, 상시 통행 고압은 애자공사', '저압 높이 3.0m, 고압 높이 3.5m, 상시 통행 고압은 금속관공사', '저압 높이 2.5m, 고압 높이 3m, 상시 통행 고압은 가요전선관공사'], ans: 0, exp: '터널 안 전선로는 저압 2.5m 이상(2.6mm 이상), 고압 3m 이상(케이블 또는 4mm 이상)이며, 사람이 상시 통행하는 터널 안 고압은 케이블공사만 가능합니다.' },
+      { id: 101, set: 3, group: 'general', cat: '상·모의모선', q: '발전소·변전소·개폐소 등에서 특고압 전선로의 상 및 접속상태를 표시하는 모의모선(mimic diagram)을 생략할 수 있는 조건은?', opts: ['회선수가 2 이하인 단일모선인 경우', '사용전압이 154kV 이하인 경우', '복모선 구조로 회선수가 4 이하인 경우', '옥내에 설치된 폐쇄형 배전반인 경우'], ans: 0, exp: '특고압 전선로는 상 표시 및 모의모선을 해야 하나, 회선수가 2 이하인 단일모선은 모의모선을 생략할 수 있습니다.' },
+      { id: 102, set: 3, group: 'general', cat: '기계기구보호', q: '특고압용 변압기의 보호장치 기준으로 10,000kVA 미만과 10,000kVA 이상일 때 내부고장 시 조치가 바르게 짝지어진 것은?', opts: ['10,000kVA 미만: 자동차단 또는 경보장치, 10,000kVA 이상: 자동차단', '10,000kVA 미만: 경보장치만 설치, 10,000kVA 이상: 자동차단 또는 경보장치', '10,000kVA 미만: 자동차단, 10,000kVA 이상: 자동차단 및 경보장치', '5,000kVA 미만: 경보장치, 5,000kVA 이상: 자동차단'], ans: 0, exp: '특고압 변압기 내부고장 시 10,000kVA 미만은 자동차단 또는 경보장치, 10,000kVA 이상은 자동차단장치를 시설해야 합니다.' },
+      { id: 103, set: 3, group: 'general', cat: '압축공기계통', q: '발전소·변전소의 차단기용 압축공기 계통에서 주 공기탱크의 압력 범위와 공기탱크 용량 조건으로 옳은 것은?', opts: ['최대 사용압력의 1.5배 이상 3배 이하 범위, 공기 보급 없이 1회 이상 투입·차단 용량', '최대 사용압력의 1.25배 이상 2배 이하 범위, 공기 보급 없이 2회 이상 투입·차단 용량', '최대 사용압력의 1.5배 이상 2.5배 이하 범위, 공기 보급 없이 3회 이상 투입·차단 용량', '최대 사용압력의 2배 이상 4배 이하 범위, 공기 보급 없이 1회 이상 투입·차단 용량'], ans: 0, exp: '주 공기탱크는 최대 사용압력의 1.5배 이상 3배 이하 범위를 가지며, 공기 보급 없는 상태로 1회 이상 투입·차단할 수 있는 용량이어야 합니다.' },
+      { id: 104, set: 3, group: 'general', cat: '전력보안통신(표)', q: '가공전선로 지지물에 시설하는 첨가통신선과 가공전선 사이의 이격거리(나전선/절연전선)가 바르게 짝지어진 것은?', opts: ['특고압: 나전선 1.2m·절연전선 0.6m, 저·고압: 나전선 0.6m·절연전선 0.3m', '특고압: 나전선 1.5m·절연전선 0.8m, 저·고압: 나전선 0.8m·절연전선 0.4m', '특고압: 나전선 1.0m·절연전선 0.5m, 저·고압: 나전선 0.5m·절연전선 0.3m', '특고압: 나전선 2.0m·절연전선 1.0m, 저·고압: 나전선 0.6m·절연전선 0.3m'], ans: 0, exp: '가공전선과 첨가통신선 이격거리는 특고압(나전선 1.2m, 절연전선 0.6m), 고압 및 저압(나전선 0.6m, 절연전선 0.3m)입니다.' },
+      { id: 105, set: 3, group: 'general', cat: '혼촉위험방지', q: '고압·특고압과 저압의 혼촉 방지를 위해 공동 접지선(가공공동지선)으로 접지할 때 접지선 간격과 1개만 분리 시 접지저항은?', opts: ['간격 400m 이내, 1개 분리 시 300Ω 이하', '간격 200m 이내, 1개 분리 시 150Ω 이하', '간격 300m 이내, 1개 분리 시 300Ω 이하', '간격 400m 이내, 1개 분리 시 100Ω 이하'], ans: 0, exp: '가공공동지선으로 접지할 경우 접지선 간격은 400m 이내, 1km당 접지저항 R=150/I, 1개만 분리 시 접지저항은 300Ω 이하입니다.' },
+      { id: 106, set: 3, group: 'general', cat: '아크기계기구', q: '단로기(DS)를 부하가 있는 상태에서 예외적으로 개폐 조작할 수 있는 조건에 해당하지 않는 것은?', opts: ['부하전류 유무를 표시하는 장치가 있는 경우', '전화기 기타 지령장치가 있는 경우', '명판이나 주의안내판을 사용하여 지시하는 경우', '단로기 자체에 아크 소호실이 내장된 경우'], ans: 3, exp: '단로기(DS)는 소호능력이 없으며 부하전류 유무 표시장치, 전화기·지령장치, 명판·주의안내판 사용 시 부하 상태에서 조작할 수 있습니다.' },
+      { id: 107, set: 3, group: 'general', cat: '지선시설', q: '지선 설치 시 지선의 안전율, 최저 인장하중, 소선 가닥수 기준으로 옳지 않은 것은?', opts: ['지선의 안전율은 2.5 이상이다.', '인장하중의 최저는 4.31kN 이상이다.', '소선 3가닥 이상을 사용한다.', '철탑에 지선을 시설하여 지지력을 보강한다.'], ans: 3, exp: '철탑은 지선을 사용할 수 없습니다. 지선은 안전율 2.5 이상, 인장하중 4.31kN 이상, 소선 3가닥 이상입니다.' },
+      { id: 108, set: 3, group: 'general', cat: '전력보안통신', q: '가공전선과 첨가통신선의 도로와의 이격거리는 몇 m 이상인가? (단, 케이블 및 광섬유 사용 시 거리 포함)', opts: ['0.8m 이상 (케이블·광섬유 사용 시 0.4m 이상)', '1.0m 이상 (케이블·광섬유 사용 시 0.5m 이상)', '0.6m 이상 (케이블·광섬유 사용 시 0.3m 이상)', '1.2m 이상 (케이블·광섬유 사용 시 0.6m 이상)'], ans: 0, exp: '첨가통신선과 도로와의 이격거리는 0.8m 이상이며, 케이블 또는 광섬유케이블 사용 시 0.4m 이상입니다.' },
+      { id: 109, set: 3, group: 'general', cat: '전선로·지지물', q: '첨가통신선에서 조가선을 사용할 때 경간 50m를 기준으로 이도(처짐정도)는 몇 cm 이하이어야 하는가?', opts: ['30cm', '40cm', '50cm', '60cm'], ans: 1, exp: '조가선 사용 시 경간 50m 기준으로 이도(처짐정도)는 40cm입니다.' },
+      { id: 110, set: 3, group: 'general', cat: '혼촉위험방지', q: '다음 중 전로의 중성점 접지를 하는 목적 3가지에 해당하지 않는 것은?', opts: ['보호장치의 확실한 동작 확보', '이상전압 방지', '대지전압 저하', '송전선로의 코로나 손실 증대'], ans: 3, exp: '전로의 중성점 접지 목적은 ① 보호장치의 확실한 동작 확보, ② 이상전압 방지, ③ 대지전압 저하입니다.' },
+      { id: 111, set: 3, group: 'general', cat: '전력보안통신', q: '독립통신선(지지물에 보안통신선만 시설)의 도로·인도 및 횡단보도교 위 시설높이는 각각 몇 m 이상인가?', opts: ['도로·인도: 5m(교통 지장 없으면 4.5m), 횡단보도교: 3m', '도로·인도: 6m(교통 지장 없으면 5.0m), 횡단보도교: 3.5m', '도로·인도: 4.5m(교통 지장 없으면 4.0m), 횡단보도교: 3m', '도로·인도: 5m(교통 지장 없으면 4.5m), 횡단보도교: 4m'], ans: 0, exp: '독립통신선은 도로·인도 5m(교통 지장 없으면 4.5m), 철도·궤도횡단 6.5m, 횡단보도교 3m, 기타 3.5m입니다.' },
+      { id: 112, set: 3, group: 'general', cat: '기계기구보호', q: '발전기 보호장치 중 수차발전기 온도가 현저히 상승 시 자동차단해야 하는 용량과 증기터빈 온도 상승 시 자동차단해야 하는 용량 기준은?', opts: ['수차: 2,000kVA 이상, 증기터빈: 10,000kVA 초과', '수차: 500kVA 이상, 증기터빈: 10,000kVA 이상', '수차: 1,000kVA 이상, 증기터빈: 5,000kVA 초과', '수차: 2,000kVA 초과, 증기터빈: 15,000kVA 이상'], ans: 0, exp: '수차발전기 온도 상승 시 자동차단은 2,000kVA 이상, 증기터빈 온도 상승 시 자동차단은 10,000kVA 초과일 때 적용합니다.' },
+      { id: 113, set: 3, group: 'general', cat: '기계기구보호', q: '발전기 보호장치 중 풍차의 유압이 현저히 저하될 때 자동으로 차단해야 하는 발전기 용량 기준은?', opts: ['100kVA 이상', '250kVA 이상', '500kVA 이상', '1,000kVA 이상'], ans: 0, exp: '풍차의 유압이 현저히 저하 시 자동차단은 100kVA 이상, 수차의 유압이 현저히 저하 시 자동차단은 500kVA 이상입니다.' },
+      { id: 114, set: 3, group: 'general', cat: '수상전선로', q: '수상전선로에 사용하는 전선의 종류로 저압과 고압에 각각 적합한 것은?', opts: ['저압: 클로로프렌 캡타이어 케이블, 고압: 캡타이어 케이블', '저압: 비닐절연전선, 고압: CV 케이블', '저압: 캡타이어 케이블, 고압: 클로로프렌 캡타이어 케이블', '저압: 다심형 전선, 고압: 경동연선'], ans: 0, exp: '수상전선로는 저압에 클로로프렌 캡타이어 케이블, 고압에 캡타이어 케이블을 사용합니다.' },
+      { id: 115, set: 3, group: 'general', cat: '지중전선로', q: '직접매설식으로 지중전선로를 시설할 때 트러프를 사용하지 않고 직접 매설할 수 있는 케이블은?', opts: ['콤바인덕트케이블', '클로로프렌 케이블', 'OF 케이블', 'MI 케이블'], ans: 0, exp: '직접매설식은 땅을 파고 트러프에 케이블을 넣고 매설하나, 콤바인덕트케이블은 트러프가 필요 없습니다.' },
+      { id: 116, set: 3, group: 'general', cat: '보안공사', q: '제3종 특고압 보안공사를 시행하는 경우와 필수 전선 조건으로 옳은 것은?', opts: ['특고압 가공전선이 1차접근 상태로 시설될 때, 연선을 사용할 것', '특고압 가공전선이 2차접근 상태로 시설될 때, 단선을 사용할 것', '35kV 초과 특고압이 2차접근 상태로 시설될 때, 연선을 사용할 것', '25kV 이하 특고압이 1차접근 상태로 시설될 때, 경동선을 사용할 것'], ans: 0, exp: '제3종 특고압 보안공사는 특고압 가공전선이 1차접근(3m 이상) 상태로 시설될 때 시행하며 연선을 사용해야 합니다.' },
+      { id: 117, set: 3, group: 'special', cat: '[전기철도설비]', q: '전기철도차량 전기설비에서 모든 전기철도차량과 고정설비의 보호용 도체 사이에 설치해야 하는 보호용 본딩 연결로의 최소 개수와 기관차·객차의 최대 임피던스는?', opts: ['최소 2개 이상, 최대 임피던스 0.05Ω', '최소 1개 이상, 최대 임피던스 0.15Ω', '최소 2개 이상, 최대 임피던스 0.15Ω', '최소 3개 이상, 최대 임피던스 0.05Ω'], ans: 0, exp: '전기철도차량과 고정설비 보호도체 사이에는 최소 2개 이상의 보호용 본딩 연결로가 있어야 하며, 최대 임피던스는 기관차·객차 0.05Ω, 화차 0.15Ω입니다.' },
+      { id: 118, set: 3, group: 'special', cat: '[전기철도설비(표)]', q: '직류전기철도 급전시스템의 시간조건별 최대허용접촉전압과 작업장 등 유사 장소에서의 최대허용접촉전압이 바르게 짝지어진 것은?', opts: ['순시 535V, 일시적 150V, 영구적 120V (작업장 60V)', '순시 670V, 일시적 65V, 영구적 60V (작업장 25V)', '순시 535V, 일시적 120V, 영구적 60V (작업장 25V)', '순시 600V, 일시적 150V, 영구적 120V (작업장 50V)'], ans: 0, exp: '직류전기철도 급전시스템의 최대허용접촉전압은 순시(t≤0.5초) 535V, 일시적(0.5<t≤300초) 150V, 영구적(t>300초) 120V이며 작업장 등은 60V입니다.' },
+      { id: 119, set: 3, group: 'special', cat: '[분산형전원·ESS]', q: '전용 건물에 20kWh를 초과하는 리튬·나트륨·레독스플로우 계열 이차전지(ESS)를 시설할 때 기준 높이, 깊이, 주변시설 및 다른 출입구 이격거리로 옳은 것은?', opts: ['높이 22m 이내, 깊이 9m 이내, 주변시설 1.5m 이상, 다른 출입구 3m 이상', '높이 30m 이내, 깊이 10m 이내, 주변시설 1.0m 이상, 다른 출입구 2m 이상', '높이 22m 이내, 깊이 6m 이내, 주변시설 1.5m 이상, 다른 출입구 5m 이상', '높이 15m 이내, 깊이 9m 이내, 주변시설 2.0m 이상, 다른 출입구 3m 이상'], ans: 0, exp: 'ESS 전용 건물 시설 시 지표면 기준 높이 22m, 출구 바닥면 기준 깊이 9m 이내, 벽면 1m 이상, 주변시설 1.5m 이상, 다른 출입구 3m 이상 이격해야 합니다.' },
+      { id: 120, set: 3, group: 'special', cat: '[풍력·연료전지]', q: '연료전지설비에서 비상정지장치가 자동으로 작동해야 하는 조건에 해당하지 않는 것은?', opts: ['연료가스의 압력·온도가 현저히 상승한 경우', '증기압력 또는 온도가 현저히 상승한 경우', '실내 설치 시 연료가스가 누설하는 경우', '계통 전압이 정격의 ±2% 변동한 경우'], ans: 3, exp: '연료전지설비 비상정지장치는 ① 연료가스 압력·온도 현저한 상승, ② 증기압력·온도 현저한 상승, ③ 실내 설치 시 연료가스 누설 시 작동합니다.' },
+
+      // ==================== 4회차 (121 ~ 160번) ====================
+      { id: 121, set: 4, group: 'general', cat: '매설깊이', q: '안전율을 고려하지 않을 때 길이 14m 이상 20m 이하이고 하중이 6.8kN 초과 9.8kN 이하인 지지물의 최소 매설깊이는?', opts: ['2.0m', '2.5m', '2.8m', '3.2m'], ans: 2, exp: '길이 14m 이상 20m 이하, 하중 6.8kN 초과 9.8kN 이하일 때 매설깊이는 2.8m 이상입니다.' },
+      { id: 122, set: 4, group: 'general', cat: '유도장해', q: '사용전압 60kV 이하 특고압 가공전선로에서 유도장해 방지를 위한 유도전류 측정 간격과 허용 기준값은?', opts: ['12km마다 2µA 이하', '12km마다 3µA 이하', '40km마다 2µA 이하', '40km마다 3µA 이하'], ans: 0, exp: '60kV 이하 특고압 가공전선로는 12km마다 유도전류가 2µA 이하가 되도록 시설합니다.' },
+      { id: 123, set: 4, group: 'general', cat: '시설높이(표)', q: '사용전압 35kV 이하 특고압 가공전선의 기본, 도로횡단, 산지, 철도횡단 시설높이가 바르게 짝지어진 것은?', opts: ['기본 5m, 도로횡단 6m, 산지 5m, 철도횡단 6.5m', '기본 6m, 도로횡단 6m, 산지 5m, 철도횡단 6.5m', '기본 5m, 도로횡단 5m, 산지 5m, 철도횡단 6.0m', '기본 6m, 도로횡단 6.5m, 산지 6m, 철도횡단 7.0m'], ans: 0, exp: '특고압 가공전선 35kV 이하일 때 기본 5m, 도로횡단 6m, 산지 5m, 철도횡단 6.5m입니다.' },
+      { id: 124, set: 4, group: 'general', cat: '보안공사', q: '제2종 특고압 보안공사를 시행하는 조건과 목주 사용 시 풍압하중 안전율 기준은?', opts: ['35kV 이하 + 2차접근 시 시행, 목주 풍압하중 안전율 2 이상(기본 1.5)', '35kV 초과 + 2차접근 시 시행, 목주 풍압하중 안전율 2.5 이상', '35kV 이하 + 1차접근 시 시행, 목주 풍압하중 안전율 1.5 이상', '25kV 이하 + 2차접근 시 시행, 목주 풍압하중 안전율 2 이상'], ans: 0, exp: '제2종 특고압 보안공사는 35kV 이하 + 2차접근 시 시행하며 연선을 사용하고 목주의 풍압하중 안전율은 2 이상(기본 1.5)입니다.' },
+      { id: 125, set: 4, group: 'general', cat: '이격거리', q: '25kV 이하(22.9kV) 특고압 가공전선과 상부조영재(지붕) 윗부분 및 옆면·아랫면의 나전선 사용 시 이격거리는?', opts: ['윗부분: 3m 이상, 옆면·아랫면: 1.5m 이상', '윗부분: 2m 이상, 옆면·아랫면: 1.2m 이상', '윗부분: 3m 이상, 옆면·아랫면: 3.0m 이상', '윗부분: 2.5m 이상, 옆면·아랫면: 1.5m 이상'], ans: 0, exp: '25kV 이하(22.9kV) 특고압 가공전선과 상부조영재 이격거리는 나전선 기준 윗부분 3m 이상, 옆면·아랫면 1.5m 이상입니다.' },
+      { id: 126, set: 4, group: 'general', cat: '25kV특고압(표)', q: '15kV 이하 특고압 가공전선로의 중성선 다중접지 시 각 접지점의 개별저항과 1km마다 합성저항값은 각각 몇 Ω 이하인가?', opts: ['개별저항: 300Ω, 합성저항: 30Ω', '개별저항: 300Ω, 합성저항: 15Ω', '개별저항: 150Ω, 합성저항: 30Ω', '개별저항: 100Ω, 합성저항: 15Ω'], ans: 0, exp: '15kV 이하에서는 각 접지점 개별저항 300Ω 이하, 1km마다 합성저항값 30Ω 이하입니다.' },
+      { id: 127, set: 4, group: 'general', cat: '발전소·변전소(표)', q: '35kV 이하(22.9kV) 및 35~160kV 이하(154kV) 변전소에서 울타리 높이와 변압기-울타리 간격의 합은 각각 몇 m 이상인가?', opts: ['35kV 이하: 5m 이상, 35~160kV 이하: 6m 이상', '35kV 이하: 4.5m 이상, 35~160kV 이하: 5.5m 이상', '35kV 이하: 6m 이상, 35~160kV 이하: 7m 이상', '35kV 이하: 5m 이상, 35~160kV 이하: 6.5m 이상'], ans: 0, exp: '울타리 높이와 변압기 간격의 합(①+②)은 35kV 이하 5m 이상, 35~160kV 이하 6m 이상, 160kV 초과 시 6+(단수×0.12)m 이상입니다.' },
+      { id: 128, set: 4, group: 'general', cat: '기계기구보호', q: '특고압용 변압기의 냉각방식에서 냉각장치 고장이나 현저한 온도상승 시 설치해야 하는 보호장치는?', opts: ['경보장치', '자동차단장치', '방전장치', '자동소화장치'], ans: 0, exp: '특고압 변압기의 냉각장치 고장 또는 현저한 온도상승 시에는 경보장치를 시설해야 합니다.' },
+      { id: 129, set: 4, group: 'general', cat: '계측장치', q: '발전소, 동기발전기, 동기조상기, 변전소의 계측장치 시설 기준으로 옳지 않은 것은?', opts: ['발전소: 전압, 전류, 전력, 온도 계측장치', '동기발전기: 동기검정장치', '동기조상기: 동기검정장치 및 전압, 전류, 전력, 온도 계측장치', '변전소: 동기검정장치 및 역률, 주파수 계측장치'], ans: 3, exp: '변전소에는 전압, 전류, 전력, 온도 계측장치를 시설합니다. 동기검정장치는 동기발전기와 동기조상기에 필요합니다.' },
+      { id: 130, set: 4, group: 'general', cat: '수소냉각발전기', q: '수소 냉각식 발전기의 안전 시설 기준으로 옳지 않은 것은?', opts: ['기밀구조 및 폭발 압력에 견디는 구조일 것', '누설되는 수소가스를 외부로 방출하는 시설을 갖출 것', '순도, 압력, 온도 계측장치를 시설할 것', '수소 순도가 50% 이하로 저하 시 경보하는 장치를 시설할 것'], ans: 3, exp: '수소는 순도 50~70%에서 폭발 위험이 있으므로 그 이전에 경보할 수 있도록 순도가 85% 이하로 저하 시 경보하는 장치를 시설해야 합니다.' },
+      { id: 131, set: 4, group: 'general', cat: '압축공기계통', q: '발전소·변전소 공기 압축기의 내압조건 시험 압력과 유지 시간은?', opts: ['최고 사용압력의 1.5배 수압, 1.25배 기압에서 10분간 시험', '최고 사용압력의 1.25배 수압, 1.1배 기압에서 10분간 시험', '최고 사용압력의 2.0배 수압, 1.5배 기압에서 5분간 시험', '최고 사용압력의 1.5배 수압, 1.25배 기압에서 30분간 시험'], ans: 0, exp: '공기 압축기의 내압조건은 최고 사용압력의 1.5배 수압, 1.25배 기압에서 10분간 시험입니다.' },
+      { id: 132, set: 4, group: 'general', cat: '전력보안통신', q: '전력보안 통신선의 정의와 종류로 옳지 않은 것은?', opts: ['2 이상의 급전소 상호간 계통 운영 업무용 전화 또는 계측용 통신선', '광섬유케이블', '동축케이블 및 차폐용 실드 케이블', '옥내용 비닐절연 평형 코드'], ans: 3, exp: '전력보안 통신선에는 광섬유케이블, 동축케이블, 차폐용 실드 케이블이 사용됩니다.' },
+      { id: 133, set: 4, group: 'general', cat: '전력보안통신', q: '가공전선로 지지물에 시설하는 첨가통신선의 시설높이로 도로횡단과 철도·궤도횡단은 각각 몇 m 이상인가?', opts: ['도로횡단: 6m, 철도·궤도횡단: 6.5m', '도로횡단: 5m, 철도·궤도횡단: 6.0m', '도로횡단: 5m, 철도·궤도횡단: 6.5m', '도로횡단: 6m, 철도·궤도횡단: 7.0m'], ans: 0, exp: '첨가통신선의 시설높이는 도로횡단 6m, 철도·궤도횡단 6.5m, 횡단보도교(저·고압 3.5m, 특고압 5m), 기타(저·고압 4m, 특고압 5m)입니다.' },
+      { id: 134, set: 4, group: 'general', cat: '혼촉위험방지', q: '고압·특고압과 저압 혼촉 방지를 위해 변압기 2차측 중성선을 접지할 때, 사용전압이 몇 V 이하인 경우 저압측 단자 한 곳에 접지를 시행하는가?', opts: ['220V 이하', '300V 이하', '400V 이하', '600V 이하'], ans: 1, exp: '변압기 2차측 저압 사용전압이 300V 이하인 경우 중성선이 없으므로 저압측 단자 한 곳에 접지를 시행합니다.' },
+      { id: 135, set: 4, group: 'general', cat: '혼촉위험방지', q: '고압·특고압과 저압 혼촉 방지 접지저항을 만족하기 어려워 보조 접지를 설치할 때 허용 거리와 가공접지도체의 최소 굵기는?', opts: ['200m 이내 장소에 접지, 가공접지도체 4mm 이상 경동선', '100m 이내 장소에 접지, 가공접지도체 2.6mm 이상 경동선', '300m 이내 장소에 접지, 가공접지도체 5mm 이상 경동선', '400m 이내 장소에 접지, 가공접지도체 3.2mm 이상 경동선'], ans: 0, exp: '1차 접지저항을 만족하기 어려운 경우 200m 이내 장소에 접지하며, 가공접지도체는 4mm 이상 경동선을 사용합니다.' },
+      { id: 136, set: 4, group: 'general', cat: '풍압하중', q: '풍압하중 적용방법 중 빙설이 많지 않은 지역의 고온계절과 저온계절에 각각 적용하는 풍압하중 종류는?', opts: ['고온: 갑종, 저온: 병종', '고온: 갑종, 저온: 을종', '고온: 병종, 저온: 을종', '고온: 을종, 저온: 병종'], ans: 0, exp: '빙설이 많지 않은 지역은 고온: 갑종 / 저온: 병종, 빙설이 많은 지역은 고온: 갑종 / 저온: 을종을 적용합니다.' },
+      { id: 137, set: 4, group: 'general', cat: '보안공사', q: '보안공사 중 가장 강화된 보안공사는 무엇이며, 어떤 전선로 조건에서 시행하는가?', opts: ['제1종 특고압 보안공사 (35kV 초과 400kV 미만 + 2차접근)', '제2종 특고압 보안공사 (35kV 이하 + 2차접근)', '제3종 특고압 보안공사 (특고압 + 1차접근)', '고압 보안공사 (고압 + 2차접근)'], ans: 0, exp: '보안공사 중 가장 강화된 것은 제1종 특고압 보안공사입니다.' },
+      { id: 138, set: 4, group: 'general', cat: '이격거리', q: '저압 및 고압 가공전선이 식물과 접근할 때의 이격거리 기준은?', opts: ['접촉만 하지 않으면 된다.', '최소 30cm 이상 이격해야 한다.', '최소 60cm 이상 이격해야 한다.', '최소 1.5m 이상 이격해야 한다.'], ans: 0, exp: '저·고압 가공전선과 식물의 이격거리는 접촉만 안 하면 되며, 15~25kV 이하(22.9kV) 특고압은 1.5m 이상 이격해야 합니다.' },
+      { id: 139, set: 4, group: 'general', cat: '가공전선', q: '가공전선로의 안전을 강화하기 위한 보안공사의 3대 기본 원칙으로 옳은 것은?', opts: ['전선은 굵게, 안전율은 높게, 경간은 짧게', '전선은 가늘게, 안전율은 높게, 경간은 길게', '전선은 굵게, 안전율은 낮게, 경간은 짧게', '전선은 굵게, 안전율은 높게, 경간은 길게'], ans: 0, exp: '보안공사는 일반 장소보다 안전을 강화하기 위해 "전선은 굵게, 안전율은 높게, 경간은 짧게" 시설합니다.' },
+      { id: 140, set: 4, group: 'general', cat: '아크기계기구', q: '개폐기의 시설 기준으로 고압·특고압 개폐기와 중력에 의해 닫힐 우려가 있는 개폐기에 각각 갖추어야 하는 장치는?', opts: ['고압·특고압: 개폐상태 표시장치, 중력: 자물쇠 장치', '고압·특고압: 자물쇠 장치, 중력: 개폐상태 표시장치', '고압·특고압: 원격제어 장치, 중력: 자동복귀 장치', '고압·특고압: 경보장치, 중력: 시건장치'], ans: 0, exp: '개폐기 시설 시 고압·특고압에는 개폐상태를 표시하는 장치, 중력에는 자물쇠 장치를 시설해야 합니다.' },
+      { id: 141, set: 4, group: 'general', cat: '지선시설', q: '지선 설치 시 부식 방지를 위해 아연도금을 해야 하는 범위는?', opts: ['지중 부분 및 지표상 30cm까지', '지중 부분 및 지표상 50cm까지', '지중 부분 및 지표상 1.0m까지', '지중 부분 전체만 도금'], ans: 0, exp: '지선은 지중 부분 및 지표상 30cm까지 아연도금을 해야 합니다.' },
+      { id: 142, set: 4, group: 'general', cat: '전력보안통신', q: '첨가통신선의 조가선을 특고압주와 저압주에 설치할 때 시설 방향으로 옳은 것은?', opts: ['특고압주: 특고압 중성도체와 같은 방향, 저압주: 저압과 같은 방향', '특고압주: 특고압 상도체와 반대 방향, 저압주: 저압과 반대 방향', '특고압주: 지선과 같은 방향, 저압주: 도로와 반대 방향', '특고압주: 완금 위쪽, 저압주: 완금 위쪽'], ans: 0, exp: '첨가통신선 조가선은 특고압주에서는 특고압 중성도체와 같은 방향, 저압주에서는 저압과 같은 방향으로 시설합니다.' },
+      { id: 143, set: 4, group: 'general', cat: '특고압변압기', q: '35kV 이하 특고압 배전용 변압기 시설 시 변압기 1차측과 2차측(저·고압 전선로)에 각각 설치해야 하는 장치는?', opts: ['1차측: 개폐기 및 과전류차단기, 2차측: 개폐기', '1차측: 단로기만 설치, 2차측: 과전류차단기만 설치', '1차측: 피뢰기만 설치, 2차측: 단로기만 설치', '1차측: 개폐기만 설치, 2차측: 개폐기 및 피뢰기'], ans: 0, exp: '35kV 이하 특고압 배전선로에는 개폐기와 과전류차단기를 설치하고, 변압기를 거쳐 저·고압 전선로에는 개폐기를 설치합니다.' },
+      { id: 144, set: 4, group: 'general', cat: '풍압하중', q: '풍압하중 계산 시 단위 환산식으로 옳은 것은?', opts: ['1 kg/㎡ = 9.8 N/㎡ = 9.8 Pa', '1 kg/㎡ = 1.0 N/㎡ = 1.0 Pa', '1 kg/㎡ = 98 N/㎡ = 98 Pa', '1 kg/㎡ = 0.98 N/㎡ = 0.98 Pa'], ans: 0, exp: '중력가속도 9.8을 적용하여 kg/㎡ = 9.8 × N/㎡ [Pa]로 환산합니다.' },
+      { id: 145, set: 4, group: 'general', cat: '인입선', q: '고압 인입선의 전선 굵기, 공사방법 및 "위험" 문구 표시 시 최소 시설높이로 옳은 것은?', opts: ['5mm 이상 경동선, 케이블·애자공사, 시설높이 3.5m 이상', '4mm 이상 경동선, 금속관·케이블공사, 시설높이 4.0m 이상', '5mm 이상 경동선, 합성수지관·케이블공사, 시설높이 3.0m 이상', '3.2mm 이상 경동선, 애자공사, 시설높이 3.5m 이상'], ans: 0, exp: '고압 인입선은 5mm 이상 경동선을 사용하고 케이블공사·애자공사로 시설하며, "위험" 문구 표시 시 시설높이는 3.5m 이상입니다.' },
+      { id: 146, set: 4, group: 'general', cat: '터널전선로', q: '터널 안 전선로에서 저압 전선의 최소 굵기와 허용 공사방법 5가지에 해당하지 않는 것은?', opts: ['2.6mm 이상 경동선, 피뢰기 직접접속공사', '2.6mm 이상 경동선, 케이블·금속관공사', '2.6mm 이상 경동선, 합성수지관공사', '2.6mm 이상 경동선, 가요전선관·애자공사'], ans: 0, exp: '터널 안 저압 전선로는 2.6mm 이상 경동선을 사용하며 케이블, 금속관, 합성수지관, 가요전선관, 애자공사로 시설합니다.' },
+      { id: 147, set: 4, group: 'general', cat: '기계기구보호', q: '발전기 내부고장 발생 시 자동으로 전로를 차단하는 보호장치를 시설해야 하는 발전기 용량 기준은?', opts: ['2,000kVA 이상', '5,000kVA 이상', '10,000kVA 이상', '15,000kVA 이상'], ans: 2, exp: '발전기 내부고장 시 자동차단장치는 10,000kVA 이상 발전기에 시설합니다.' },
+      { id: 148, set: 4, group: 'general', cat: '혼촉위험방지', q: '특고압과 고압의 혼촉에 의한 위험방지를 위해 방전장치 또는 피뢰기를 설치해야 하는 혼촉 전압 조건은?', opts: ['고압측에 사용전압의 3배 이하인 전압이 혼촉된 경우', '고압측에 사용전압의 1.5배 이하인 전압이 혼촉된 경우', '고압측에 사용전압의 5배 초과 전압이 혼촉된 경우', '고압측에 600V 이하의 전압이 혼촉된 경우'], ans: 0, exp: '특고압과 고압 혼촉 시 사용전압의 3배 이하인 전압이 혼촉된 경우 2차측에 접지저항 10Ω 이하의 방전장치 또는 피뢰기를 설치합니다.' },
+      { id: 149, set: 4, group: 'general', cat: '병가·공가', q: '가공전선의 병행설치(병가)와 공용설치(공가) 시 전선의 상하 배치 원칙으로 옳은 것은?', opts: ['병가: 전압이 높은 전선이 위, 공가: 전력선이 위·통신선이 아래', '병가: 전압이 낮은 전선이 위, 공가: 통신선이 위·전력선이 아래', '병가: 전선 굵기가 굵은 전선이 위, 공가: 통신선이 위·전력선이 아래', '병가: 전압이 높은 전선이 위, 공가: 전력선과 통신선 동일 수평면 배치'], ans: 0, exp: '병가 시에는 전압이 높은 전력선을 위로 설치하고, 공가 시에는 전력선을 위, 통신선을 아래쪽에 배치합니다.' },
+      { id: 150, set: 4, group: 'general', cat: '보호망', q: '특고압 가공전선이 저·고압 가공전선 또는 약전류전선과 교차할 때 시설하는 보호망의 선 굵기 및 선 간격 기준으로 옳은 것은?', opts: ['외주·직하 5mm 이상 경동선, 기타선 4mm 이상, 선 간격 1.5m 이하', '외주·직하 4mm 이상 경동선, 기타선 3.2mm 이상, 선 간격 2.0m 이하', '외주·직하 5mm 이상 경동선, 기타선 5mm 이상, 선 간격 1.0m 이하', '외주·직하 3.2mm 이상 경동선, 기타선 2.6mm 이상, 선 간격 1.5m 이하'], ans: 0, exp: '보호망의 외주와 직하 선 굵기는 5mm 이상 경동선, 기타선은 4mm 이상이며 선 간격은 1.5m 이하입니다.' },
+      { id: 151, set: 4, group: 'general', cat: '지중전선로', q: '지중전선로에 사용하는 전선의 종류와 직접매설식·관로식·암거식 중 터널방식으로 사람이 통행하며 점검할 수 있는 매설방식은?', opts: ['케이블만 사용, 암거식', '절연전선 및 케이블, 관로식', '나경동연선 및 케이블, 직접매설식', '케이블만 사용, 관로식'], ans: 0, exp: '지중전선로는 케이블만 사용하며, 터널방식으로 시설하는 매설방법은 암거식입니다.' },
+      { id: 152, set: 4, group: 'general', cat: '보안공사(표)', q: '보안공사 시 경간 제한 표에서 목주·A종주, B종주, 철탑의 일반 표준경간이 바르게 나열된 것은?', opts: ['목주·A종주: 150m, B종주: 250m, 철탑: 600m', '목주·A종주: 100m, B종주: 200m, 철탑: 500m', '목주·A종주: 150m, B종주: 300m, 철탑: 600m', '목주·A종주: 200m, B종주: 250m, 철탑: 400m'], ans: 0, exp: '일반 표준경간은 목주·A종주 150m, B종주 250m, 철탑 600m입니다.' },
+      { id: 153, set: 4, group: 'general', cat: '이격거리', q: '특고압 가공전선이 가공약전류전선 등 저·고압 가공전선과 제1차 접근상태로 시설될 때 60kV 이하 가공전선과 저·고압 가공전선(또는 지지물) 사이의 최소 이격거리는?', opts: ['1.2m', '1.5m', '2.0m', '2.6m'], ans: 2, exp: '60kV 이하 특고압 가공전선과 저·고압 가공전선 또는 지지물 사이의 이격거리는 2m 이상입니다.' },
+      { id: 154, set: 4, group: 'general', cat: '이격거리(표)', q: '특고압 가공전선과 기타 시설물 사이의 기본 이격거리 기준에서 60kV 이하일 때의 최소 이격거리는 몇 m 이상인가?', opts: ['1.5m', '2.0m', '2.5m', '3.0m'], ans: 1, exp: '특고압 가공전선과 기타 시설물 이격거리는 60kV 이하에서 2m 이상이며, 60kV 초과 시 전압 구간에 따라 증가합니다.' },
+      { id: 155, set: 4, group: 'general', cat: '이격거리', q: '가섭선에 의하여 시설하는 안테나 주위에 경동연선을 사용한 고압 가공전선이 지나갈 때 수평 이격거리는 몇 cm 이상이어야 하는가?', opts: ['40cm', '60cm', '80cm', '100cm'], ans: 2, exp: '고압 가공전선과 안테나 등 기타 시설물과의 기본 이격거리는 80cm 이상(케이블 사용 시 40cm 이상)입니다.' },
+      { id: 156, set: 4, group: 'general', cat: '전선굵기', q: '고압 가공전선과 특고압 가공전선의 기본 전선 종류와 최소 굵기가 바르게 연결된 것은?', opts: ['고압: 5mm 이상 경동선, 특고압: 22㎟ 이상 경동연선', '고압: 4mm 이상 경동선, 특고압: 38㎟ 이상 경동연선', '고압: 3.2mm 이상 경동선, 특고압: 22㎟ 이상 경동선', '고압: 5mm 이상 연동선, 특고압: 55㎟ 이상 경동연선'], ans: 0, exp: '고압 가공전선은 5mm 이상 경동선, 특고압 가공전선은 22㎟ 이상 경동연선을 사용합니다.' },
+      { id: 157, set: 4, group: 'special', cat: '[전기철도설비]', q: '전기철도설비의 용어 정의로 옳지 않은 것은?', opts: ['궤도: 레일, 침목 및 도상과 이들의 부속품으로 구성된 시설', '전차선: 전기철도차량의 집전장치와 접촉하여 전력을 공급하기 위한 전선', '급전선: 전기를 변전소로부터 전차선에 공급하는 전선', '레일: 변전소로 전력을 공급하기 위해 가공으로 설치한 고압 송전선'], ans: 3, exp: '레일은 차륜을 직접 지지하고 안내해서 차량을 안전하게 주행시키는 설비입니다.' },
+      { id: 158, set: 4, group: 'special', cat: '[전기철도설비]', q: '전기철도설비에서 피뢰기를 설치해야 하는 장소와 전차선의 가선방식 3가지로 옳은 것은?', opts: ['변전소 인입측·급전선 인출측·케이블 단말 / 가공방식, 강체방식, 제3레일 방식', '변전소 출력측·차량 집전장치 / 가공방식, 지중방식, 제3레일 방식', '급전선 중간점·레일 접속부 / 단선방식, 복선방식, 강체방식', '변전소 인입측·기관차 내부 / 가공방식, 연접방식, 제3레일 방식'], ans: 0, exp: '피뢰기는 변전소 인입측 및 급전선 인출측, 가공전선과 직접 접속하는 지중케이블 단말에 설치하며, 전차선 가선방식은 가공방식, 강체방식, 제3레일 방식이 있습니다.' },
+      { id: 159, set: 4, group: 'special', cat: '[분산형전원·ESS]', q: '전기저장장치(ESS)의 전기배선 최소 굵기와 주택 옥내전로의 대지전압 제한, 긴급상황 관련 계측정보 보관 기간은?', opts: ['2.5㎟ 이상 연동선, 직류 600V까지, 1개월 이상 보관', '4.0㎟ 이상 연동선, 직류 300V까지, 3개월 이상 보관', '2.5㎟ 이상 경동선, 직류 600V까지, 6개월 이상 보관', '1.5㎟ 이상 연동선, 직류 750V까지, 1개월 이상 보관'], ans: 0, exp: 'ESS 전기배선은 2.5㎟ 이상 연동선, 주택 옥내전로 대지전압은 직류 600V까지, 긴급상황 계측정보는 1개월 이상 보관합니다.' },
+      { id: 160, set: 4, group: 'special', cat: '[풍력발전설비]', q: '풍력발전설비의 접지설비 및 계측장치에 관한 설명으로 옳지 않은 것은?', opts: ['풍력발전설비 타워기초를 이용한 통합접지공사를 시행한다.', '설비 사이의 전위차가 없도록 등전위 본딩을 한다.', '회전속도계, 진동계, 풍속계, 압력계, 온도계를 시설한다.', '제어장치는 요잉에 의한 케이블 꼬임을 허용하여 제한하지 않는다.'], ans: 3, exp: '풍력발전설비 제어장치에는 요잉에 의한 케이블 꼬임 제한 기능이 있어야 하며 보호장치에도 케이블 꼬임 한계 보호가 포함됩니다.' },
+
+      // ==================== 5회차 (161 ~ 200번) ====================
+      { id: 161, set: 5, group: 'general', cat: '풍압하중', q: '다음 중 갑종 풍압하중 수직투영면적 1㎡당 풍압 값이 가장 큰 설비는 무엇인가?', opts: ['철탑(강관)', '철주(강관)', '애자장치', '완금류(기타)'], ans: 3, exp: '갑종 풍압하중 중 가장 큰 값은 완금류(기타) 1,627Pa이며, 다음은 철탑(강관) 1,255Pa, 완금류(단일재) 1,196Pa, 철주(강관) 1,117Pa 순입니다.' },
+      { id: 162, set: 5, group: 'general', cat: '지지물·기초', q: '지지물 기초 및 지선의 안전율 기본값이 바르게 짝지어진 것은?', opts: ['지지물 기초: 2 이상, 지선: 2.5 이상', '지지물 기초: 2.5 이상, 지선: 2 이상', '지지물 기초: 1.5 이상, 지선: 2.2 이상', '지지물 기초: 1.33 이상, 지선: 2.5 이상'], ans: 0, exp: '지지물 기초의 기본 안전율은 2 이상(이상 시 상정하중 철탑 기초는 1.33 이상), 지선의 안전율은 2.5 이상입니다.' },
+      { id: 163, set: 5, group: 'general', cat: '전선굵기', q: '시가지 외(시외)에 시설하는 사용전압 400V 초과 저압 가공전선의 최소 지름은 몇 mm 이상인가?', opts: ['3.2mm', '4.0mm', '5.0mm', '6.0mm'], ans: 1, exp: '400V 초과 저압 가공전선은 시내 5mm 이상, 시외 4mm 이상입니다.' },
+      { id: 164, set: 5, group: 'general', cat: '시설높이', q: '저압 및 고압 가공전선로를 도로 횡단으로 시설할 때 기본 6m 대신 예외적으로 5m 이상으로 시설할 수 있는 것은?', opts: ['지선 및 저압 가공인입선', '고압 가공인입선 및 특고압 인입선', '고압 나경동선 및 다도체 전선', '모든 절연전선 및 가공케이블'], ans: 0, exp: '저·고압 가공전선의 도로횡단 높이는 6m 이상이나, 지선과 저압 가공인입선은 예외적으로 5m 이상이 허용됩니다.' },
+      { id: 165, set: 5, group: 'general', cat: '시설높이(표)', q: '사용전압 160kV 초과 특고압 가공전선을 산지에 시설할 때 최소 높이를 구하는 공식으로 옳은 것은? (단수는 160kV 초과 시 10kV마다 1단)', opts: ['5 + (단수 × 0.12) [m]', '6 + (단수 × 0.12) [m]', '6.5 + (단수 × 0.12) [m]', '10 + (단수 × 0.12) [m]'], ans: 0, exp: '160kV 초과 시 기본·도로횡단은 6+(단수×0.12)m, 산지는 5+(단수×0.12)m, 철도횡단은 6.5+(단수×0.12)m입니다.' },
+      { id: 166, set: 5, group: 'general', cat: '경간제한(표)', q: '철탑을 지지물로 사용하여 시가지에 특고압 가공전선을 시설할 때 기본 경간 제한과 전선 간격이 4m 미만일 때의 경간 제한은 각각 몇 m 이하인가?', opts: ['기본: 400m, 전선간격 4m 미만: 250m', '기본: 600m, 전선간격 4m 미만: 400m', '기본: 250m, 전선간격 4m 미만: 150m', '기본: 500m, 전선간격 4m 미만: 300m'], ans: 0, exp: '시가지 특고압 철탑 경간 제한은 400m 이하이며, 전선 간격이 4m 미만이면 250m 이하로 제한됩니다.' },
+      { id: 167, set: 5, group: 'general', cat: '보안공사(표)', q: '보안공사 시 경간 제한 표에서 목주 및 A종주의 저압, 고압, 제2종 특고압, 제3종 특고압 보안공사 경간 제한은 모두 몇 m 이하인가?', opts: ['75m', '100m', '150m', '200m'], ans: 1, exp: '목주 및 A종주는 보안공사(저압, 고압, 2종 특고압, 3종 특고압) 시 모두 100m 이하로 제한되며 1종 특고압은 사용 불가입니다.' },
+      { id: 168, set: 5, group: 'general', cat: '이격거리', q: '저·고압 가공전선과 상부조영재(지붕) 옆면·아랫면의 기본 이격거리와 더 높은 절연전선 사용 시 이격거리는 각각 몇 m 이상인가?', opts: ['기본: 1.2m, 더 높은 절연전선: 0.4m', '기본: 2.0m, 더 높은 절연전선: 1.0m', '기본: 1.5m, 더 높은 절연전선: 0.5m', '기본: 1.0m, 더 높은 절연전선: 0.3m'], ans: 0, exp: '저·고압 가공전선과 상부조영재 옆면·아랫면 이격거리는 1.2m 이상이며 더 높은 절연전선 사용 시 0.4m 이상입니다.' },
+      { id: 169, set: 5, group: 'general', cat: '이격거리', q: '특고압 가공전선이 기타 시설물과 제1차 접근상태 또는 제2차 접근상태로 시설될 때 각각 적용해야 하는 보안공사는?', opts: ['1차접근: 제3종 특고압 보안공사, 2차접근: 제2종 특고압 보안공사', '1차접근: 제2종 특고압 보안공사, 2차접근: 제1종 특고압 보안공사', '1차접근: 제3종 특고압 보안공사, 2차접근: 제1종 특고압 보안공사', '1차접근: 고압 보안공사, 2차접근: 제3종 특고압 보안공사'], ans: 0, exp: '특고압 가공전선과 기타 시설물 접근 시 1차접근상태에는 제3종 특고압 보안공사, 2차접근상태에는 제2종 특고압 보안공사를 적용합니다.' },
+      { id: 170, set: 5, group: 'general', cat: '이격거리', q: '사용전압 60kV 이하 특고압 가공전선과 기타 시설물(안테나, 삭도, 약전류전선, 식물 등)의 기본 이격거리는 몇 m 이상인가?', opts: ['1.2m', '1.5m', '2.0m', '3.0m'], ans: 2, exp: '특고압 가공전선과 기타 시설물 이격거리는 60kV 이하 2m 이상, 60kV 초과 시 2 + (단수 × 0.12)m 이상입니다.' },
+      { id: 171, set: 5, group: 'general', cat: '지중전선로', q: '지중전선로의 매설방식 중 관로식과 암거식에 관한 설명으로 옳지 않은 것은?', opts: ['관로식은 땅속에 관(지중함)을 묻어 케이블을 인입하는 방식이다.', '지중함의 크기가 1㎥ 이상이면 통풍장치를 설치해야 한다.', '암거식은 터널방식으로 케이블을 포설한다.', '관로식에서는 케이블 대신 나경동선을 사용할 수 있다.'], ans: 3, exp: '지중전선로는 매설방식과 무관하게 케이블만 사용해야 합니다.' },
+      { id: 172, set: 5, group: 'general', cat: '발전소·변전소', q: '발전소·변전소 등에서 상 표시 및 모의모선을 설치해야 하는 전선로의 전압 구분은?', opts: ['저압 전선로', '고압 전선로', '특고압 전선로', '모든 전압의 전선로'], ans: 2, exp: '상 및 접속상태 표시(상 표시 및 모의모선)는 특고압 전선로에만 표시합니다.' },
+      { id: 173, set: 5, group: 'general', cat: '수소냉각발전기', q: '수소 냉각식 발전기에서 수소가 공기와 혼합될 때 폭발 위험이 가장 높은 수소 순도 범위는 몇 % 정도인가?', opts: ['10~20%', '30~40%', '50~70%', '85~95%'], ans: 2, exp: '수소는 순도가 50~70% 정도에서 공기와 혼합될 때 폭발 위험이 있으므로 순도 85% 이하 저하 시 경보장치를 설치합니다.' },
+      { id: 174, set: 5, group: 'general', cat: '혼촉위험방지', q: '고압·특고압과 저압 혼촉 방지를 위한 변압기 2차측 중성선 접지저항 R[Ω] 중 차단기 동작시간이 1초 이내일 때의 기준은?', opts: ['R = 150 / I', 'R = 300 / I', 'R = 600 / I', 'R = 1,000 / I'], ans: 2, exp: '차단기 동작시간이 1초 이내일 때는 R = 600 / I, 2초 이내일 때는 300 / I, 차단기가 없을 때는 150 / I 이하입니다.' },
+      { id: 175, set: 5, group: 'general', cat: '아크기계기구(표)', q: '다음 개폐장치 중 단락전류 차단 능력은 있으나 아크 소호능력은 없는 장치는 무엇인가?', opts: ['CB(차단기)', 'PF(전력용 퓨즈)', 'DS(단로기)', 'OCB(유입차단기)'], ans: 1, exp: '개폐장치 표에 따라 PF(전력용 퓨즈)는 단락전류 차단 O, 소호능력 X입니다.' },
+      { id: 176, set: 5, group: 'general', cat: '아크기계기구', q: '전력용 퓨즈(PF) 중 포장퓨즈와 비포장퓨즈의 정격전류 내력 기준이 바르게 짝지어진 것은?', opts: ['포장퓨즈: 정격전류 1.3배까지 견딤, 비포장퓨즈: 정격전류 1.25배까지 견딤', '포장퓨즈: 정격전류 1.25배까지 견딤, 비포장퓨즈: 정격전류 1.3배까지 견딤', '포장퓨즈: 정격전류 1.5배까지 견딤, 비포장퓨즈: 정격전류 1.25배까지 견딤', '포장퓨즈: 정격전류 1.2배까지 견딤, 비포장퓨즈: 정격전류 1.1배까지 견딤'], ans: 0, exp: '포장퓨즈는 정격전류 1.3배까지 견디고 2배에서 120분 안에 용단되며, 비포장퓨즈는 1.25배까지 견디고 2배에서 2분 안에 용단됩니다.' },
+      { id: 177, set: 5, group: 'general', cat: '보안공사', q: '제1종 특고압 보안공사에서 사용전압 100kV 이상일 때 단락 또는 지락 발생 시 자동차단장치의 최대 차단시간은 몇 초 이내인가?', opts: ['0.5초', '1초', '2초', '3초'], ans: 2, exp: '제1종 특고압 보안공사에서 사용전압 100kV 이상 시 단락·지락 자동차단시간은 2초 이내입니다.' },
+      { id: 178, set: 5, group: 'general', cat: '압축공기계통', q: '발전소·변전소 차단기용 압축공기 계통의 공기 탱크 용량 조건으로 옳은 것은?', opts: ['공기의 보급이 없는 상태로 1회 이상 투입·차단할 수 있는 용량', '공기의 보급이 없는 상태로 3회 이상 투입·차단할 수 있는 용량', '공기의 보급이 없는 상태로 5회 이상 투입·차단할 수 있는 용량', '정격압력의 50%에서 2회 이상 투입만 가능한 용량'], ans: 0, exp: '공기 탱크 용량은 공기의 보급이 없는 상태로 1회 이상 투입·차단할 수 있는 용량이어야 합니다.' },
+      { id: 179, set: 5, group: 'general', cat: '전력보안통신', q: '가공전선로 지지물에 시설하는 첨가통신선의 횡단보도교 및 기타 장소에서의 시설높이(저·고압 / 특고압)가 바르게 짝지어진 것은?', opts: ['횡단보도교: 저·고압 3.5m·특고압 5m, 기타: 저·고압 4m·특고압 5m', '횡단보도교: 저·고압 3.0m·특고압 4m, 기타: 저·고압 3.5m·특고압 4.5m', '횡단보도교: 저·고압 4.0m·특고압 5m, 기타: 저·고압 5m·특고압 6m', '횡단보도교: 저·고압 3.5m·특고압 6m, 기타: 저·고압 4m·특고압 6m'], ans: 0, exp: '첨가통신선 시설높이는 도로횡단 6m, 철도·궤도횡단 6.5m, 횡단보도교(저·고압 3.5m, 특고압 5m), 기타(저·고압 4m, 특고압 5m)입니다.' },
+      { id: 180, set: 5, group: 'general', cat: '가공전선', q: '저압 및 고압 가공전선의 굵기 기준에 관한 설명으로 옳지 않은 것은?', opts: ['400V 이하 저압은 3.2mm 이상 경동선(절연전선 사용 시 2.6mm)이다.', '400V 초과 저압은 시내 5mm, 시외 4mm 이상이다.', '고압은 5mm 이상의 경동선이다.', '고압은 3.2mm 이상의 절연전선을 사용할 수 있다.'], ans: 3, exp: '고압 가공전선은 5mm 이상의 경동선을 사용해야 합니다.' },
+      { id: 181, set: 5, group: 'general', cat: '지선시설', q: '지선 설치 시 지선의 안전율, 최저 인장하중, 최소 소선 가닥수가 바르게 나열된 것은?', opts: ['안전율 2.5 이상, 인장하중 4.31kN 이상, 소선 3가닥 이상', '안전율 2.0 이상, 인장하중 4.31kN 이상, 소선 3가닥 이상', '안전율 2.5 이상, 인장하중 8.01kN 이상, 소선 7가닥 이상', '안전율 2.2 이상, 인장하중 1.38kN 이상, 소선 3가닥 이상'], ans: 0, exp: '지선은 안전율 2.5 이상, 인장하중 최저 4.31kN 이상, 소선 3가닥 이상을 사용합니다.' },
+      { id: 182, set: 5, group: 'general', cat: '이격거리', q: '고압 가공전선과 기타 시설물(안테나, 삭도, 약전류전선 등)의 이격거리는 기본 80cm 이상인데, 고압 가공전선에 무엇을 사용하면 40cm 이상으로 할 수 있는가?', opts: ['케이블', '고압절연전선', '경동연선', '다심형전선'], ans: 0, exp: '고압 가공전선과 기타 시설물 이격거리는 80cm 이상이며, 케이블 사용 시 40cm 이상입니다. (저압은 60cm 이상, 고압절연전선 사용 시 30cm 이상)' },
+      { id: 183, set: 5, group: 'general', cat: '지지물종류', q: '다음 중 특고압 내장형(E형) 지지물을 설치해야 하는 장소에 해당하지 않는 것은?', opts: ['지지물의 양쪽 경간 차가 큰 장소', '불평등 장력이 작용하는 곳', '직선형 지지물 10기마다 1기 설치하는 곳', '수평각도 3° 이내의 평탄한 직선 구간 중간'], ans: 3, exp: '내장형(E형)은 양쪽 경간 차가 큰 장소, 불평등장력이 작용하는 곳, 직선형 10기마다 1기에 설치합니다.' },
+      { id: 184, set: 5, group: 'general', cat: '전력보안통신', q: '다음 중 가공전선로 지지물에 시설하는 첨가통신선으로 사용할 수 있는 전선이 아닌 것은?', opts: ['절연전선', '일반 통신선이 아닌 케이블', '광섬유케이블', '옥외용 나경동선'], ans: 3, exp: '첨가통신선에는 절연전선, 일반 통신선이 아닌 케이블, 광섬유케이블을 사용합니다.' },
+      { id: 185, set: 5, group: 'general', cat: '보안공사', q: '보안공사 시 목주를 사용할 때 말구지름 기준으로 저압의 기본값과 보안공사 시 값이 바르게 짝지어진 것은?', opts: ['기본: 제한 없음 → 보안공사 시: 12cm 이상', '기본: 10cm 이상 → 보안공사 시: 12cm 이상', '기본: 12cm 이상 → 보안공사 시: 15cm 이상', '기본: 제한 없음 → 보안공사 시: 10cm 이상'], ans: 0, exp: '목주 말구지름은 저압에서 제한 없음 → 보안공사 시 12cm 이상이며, 고압에서는 기본 12cm 이상 → 보안공사 시 12cm 이상입니다.' },
+      { id: 186, set: 5, group: 'general', cat: '인입선', q: '특고압 가공인입선 및 옥측전선로를 시설할 수 있는 최대 사용전압 기준은 몇 kV 이하인가?', opts: ['35kV 이하', '60kV 이하', '100kV 이하', '154kV 이하'], ans: 2, exp: '특고압 인입선에서 옥측전선로와 가공인입선은 100kV 이하일 때 사용 가능하며 옥상전선로는 절대 불가합니다.' },
+      { id: 187, set: 5, group: 'general', cat: '발전소·변전소', q: '22.9kV 변전소에서 울타리 높이가 2m인 경우, 변압기와 울타리 사이의 최소 수평 간격은 몇 m 이상이어야 하는가? (35kV 이하 합계 5m 이상)', opts: ['2.0m', '2.5m', '3.0m', '3.5m'], ans: 2, exp: '35kV 이하(22.9kV)에서 울타리 높이와 변압기 간격의 합은 5m 이상이므로 울타리가 2m이면 간격은 3m 이상이어야 합니다.' },
+      { id: 188, set: 5, group: 'general', cat: '아크기계기구', q: '정전 시와 급전 시 단로기(DS)와 차단기(CB)의 조작 순서를 잘못 적용하여 부하전류가 흐르는 상태에서 단로기(DS)를 개방할 때 발생하는 가장 큰 위험은?', opts: ['단로기는 소호능력이 없어 큰 아크가 발생하여 단락사고 및 인명피해를 유발한다.', '차단기가 과전압으로 자동 재폐로되어 계통 주파수가 급상승한다.', '전력용 퓨즈가 즉시 용단되어 변압기 중성점 접지가 끊어진다.', '단로기 내부의 절연유가 기화하여 폭발한다.'], ans: 0, exp: '단로기(DS)는 소호능력(아크 소멸 능력)이 없으므로 반드시 차단기(CB)로 전류를 먼저 차단한 후 개방해야 합니다.' },
+      { id: 189, set: 5, group: 'general', cat: '기계기구보호', q: '수차발전기의 유압이 현저히 저하될 때 자동으로 전로를 차단하는 보호장치를 시설해야 하는 발전기 용량 기준은?', opts: ['100kVA 이상', '500kVA 이상', '2,000kVA 이상', '10,000kVA 이상'], ans: 1, exp: '수차의 유압이 현저히 저하 시 자동차단은 500kVA 이상, 풍차의 유압이 현저히 저하 시 자동차단은 100kVA 이상입니다.' },
+      { id: 190, set: 5, group: 'general', cat: '기계기구보호', q: '15,000kVA 미만인 조상설비(전력용 콘덴서, 분로리액터)에서 자동차단장치가 동작해야 하는 고장 요소는?', opts: ['내부고장 및 과전류', '내부고장 및 과전압', '과전압 및 온도상승', '지락 및 주파수 저하'], ans: 0, exp: '조상설비 15,000kVA 미만은 내부고장·과전류 시 자동차단하며, 15,000kVA 이상은 내부고장·과전류·과전압 시 자동차단합니다.' },
+      { id: 191, set: 5, group: 'general', cat: '전선로', q: '가공전선로의 안전을 위해 설치하는 발판 볼트의 높이와 지선 아연도금 높이 기준을 순서대로 고른 것은?', opts: ['발판 볼트: 지표상 1.8m 이상, 지선 아연도금: 지중 및 지표상 30cm', '발판 볼트: 지표상 1.5m 이상, 지선 아연도금: 지중 및 지표상 50cm', '발판 볼트: 지표상 2.0m 이상, 지선 아연도금: 지중 및 지표상 30cm', '발판 볼트: 지표상 1.8m 이상, 지선 아연도금: 지중 및 지표상 60cm'], ans: 0, exp: '발판 볼트는 지표상 1.8m 이상, 지선 아연도금은 지중 부분 및 지표상 30cm까지입니다.' },
+      { id: 192, set: 5, group: 'general', cat: '가공케이블', q: '가공케이블을 고정하는 방법 두 가지와 각각의 최대 간격이 바르게 짝지어진 것은?', opts: ['행거 고정: 50cm 이하, 금속테이프 고정: 20cm 이하', '행거 고정: 30cm 이하, 금속테이프 고정: 15cm 이하', '행거 고정: 60cm 이하, 금속테이프 고정: 30cm 이하', '행거 고정: 40cm 이하, 금속테이프 고정: 20cm 이하'], ans: 0, exp: '가공케이블은 행거(간격 50cm 이하) 또는 금속테이프(간격 20cm 이하)를 이용해 조가용선에 고정합니다.' },
+      { id: 193, set: 5, group: 'general', cat: '전선굵기', q: '시가지에 154kV 특고압 가공전선로를 시설할 때 사용해야 하는 경동연선의 최소 단면적은 몇 ㎟ 이상인가?', opts: ['55㎟', '95㎟', '150㎟', '200㎟'], ans: 2, exp: '시가지 특고압 가공전선은 100kV 미만 55㎟ 이상, 100kV 이상(154kV 포함) 150㎟ 이상 경동연선을 사용합니다.' },
+      { id: 194, set: 5, group: 'general', cat: '이격거리', q: '특고압 가공전선이 건조물과 3m 미만으로 접근(2차접근상태)할 때, 35kV 이하와 35kV 초과 400kV 미만에 각각 적용하는 보안공사는?', opts: ['35kV 이하: 제2종 특고압 보안공사, 35kV 초과: 제1종 특고압 보안공사', '35kV 이하: 제3종 특고압 보안공사, 35kV 초과: 제2종 특고압 보안공사', '35kV 이하: 제1종 특고압 보안공사, 35kV 초과: 제2종 특고압 보안공사', '35kV 이하: 고압 보안공사, 35kV 초과: 제1종 특고압 보안공사'], ans: 0, exp: '2차접근상태(3m 미만) 시 35kV 이하는 제2종 특고압 보안공사, 35kV 초과 400kV 미만은 제1종 특고압 보안공사를 시행합니다.' },
+      { id: 195, set: 5, group: 'general', cat: '지중전선로', q: '지중전선로의 이격거리 기준으로 옳지 않은 것은?', opts: ['저·고압 지중전선과 약전류전선: 30cm 이상', '특고압 지중전선과 약전류전선: 60cm 이상', '특고압 지중전선과 유독성·가연성관: 1m 이상(1m 미만 시 격벽 설치)', '특고압 지중전선과 수도관(기타관): 1m 이상'], ans: 3, exp: '특고압 지중전선과 기타관(수도관)의 이격거리는 30cm 이상입니다.' },
+      { id: 196, set: 5, group: 'general', cat: '수상전선로', q: '수상전선로에서 수상에 전선을 접속할 때 접속점의 최소 높이는 저압과 고압에서 각각 몇 m 이상인가?', opts: ['저압: 4m 이상, 고압: 5m 이상', '저압: 3m 이상, 고압: 4m 이상', '저압: 5m 이상, 고압: 6m 이상', '저압: 3.5m 이상, 고압: 4.5m 이상'], ans: 0, exp: '수상전선로는 육상 접속 시 5m 이상, 수상 접속 시 저압 4m 이상·고압 5m 이상이어야 합니다.' },
+      { id: 197, set: 5, group: 'special', cat: '[전기철도설비]', q: '전기철도설비의 수전선로 공칭전압(수전전압)과 변전소 용량 산정 기준으로 옳은 것은?', opts: ['AC 3상 22.9·154·345kV / 정상 열차 부하조건에서 1시간 최대출력 또는 순시 최대출력 기준', 'AC 3상 22.9·66·154kV / 평균 열차 부하조건에서 24시간 평균출력 기준', 'DC 1,500·3,000V / 30분 최대출력 기준', 'AC 단상 25·55kV / 2시간 최대출력 기준'], ans: 0, exp: '전기철도 수전선로 공칭전압은 AC 3상 22.9, 154, 345kV이며, 변전소 용량은 정상적인 열차 부하조건에서 1시간 최대출력 또는 순시 최대출력을 기준으로 합니다.' },
+      { id: 198, set: 5, group: 'special', cat: '[전기철도설비]', q: '전기철도의 부식방지 및 매설금속체 누설전류 부식방지 대책으로 옳지 않은 것은?', opts: ['변전소 간 간격 축소 및 레일본드의 양호한 시공', '절연도상 및 레일과 침목 사이 절연층 설치', '배류장치 설치 및 매설금속체 접속부 절연', '궤도와 매설금속체 사이의 이격거리를 최대한 축소'], ans: 3, exp: '매설금속체 누설전류 부식방지를 위해서는 궤도와의 이격거리를 증대시켜야 합니다.' },
+      { id: 199, set: 5, group: 'special', cat: '[분산형전원·ESS]', q: '저압 계통에 연계하는 분산형 전원설비에서 직류유출방지 변압기 시설을 예외적으로 생략할 수 있는 경우에 해당하지 않는 것은?', opts: ['인버터의 직류 측 회로가 비접지인 경우', '고주파 변압기를 사용하는 경우', '인버터의 교류 출력측에 직류 검출 시 교류출력을 정지하는 기능을 갖춘 경우', '분산형 전원의 용량이 250kVA 이상인 경우'], ans: 3, exp: '직류유출방지 변압기 예외사항은 ① 직류측 비접지, ② 고주파 변압기 사용, ③ 직류 검출 시 교류출력 정지 기능 구비의 3가지입니다.' },
+      { id: 200, set: 5, group: 'special', cat: '[연료전지설비]', q: '연료전지설비의 시설기준 및 계측장치에 관한 설명으로 옳은 것은?', opts: ['전기배선은 열적 영향이 적은 방법으로 시설하며, 계측장치는 전압과 전류 또는 전압과 전력을 계측한다.', '전기배선은 금속관에 밀폐 시설하며, 계측장치는 주파수와 역률만 계측한다.', '연료전지는 화학에너지를 기계에너지로 변환한 뒤 발전기를 돌려 전기를 생산한다.', '내압시험은 최고 사용 압력의 1.1배 기압으로 1분간 유지한다.'], ans: 0, exp: '연료전지설비는 전기배선을 열적 영향이 적은 방법으로 시설하고, 전압과 전류 또는 전압과 전력을 계측하는 장치를 시설합니다.' }
+    ];
+
+    // 로컬 스토리지 키
+    const STORAGE_KEY_ANSWERS = 'elec_cbt_answers_v1';
+    const STORAGE_KEY_WRONG = 'elec_cbt_wrong_v1';
+
+    // 상태 변수
+    let currentSet = 1; // 1~5 또는 'wrong'
+    let currentIdx = 0;
+    let shuffleQuestions = false;
+    let shuffleOptions = false;
+    let showExplanation = false;
+
+    // 저장된 응답: { [questionId]: selectedOriginalOptionIndex }
+    let userAnswers = {};
+    // 저장된 오답 ID Set
+    let wrongIds = new Set();
+
+    // 현재 회차의 표시용 문제 목록 및 보기 매핑 캐시
+    let activeQuestions = [];
+    let optionOrderMap = {}; // { [questionId]: [0, 1, 2, 3] }
+
+    // 초기화
+    function initApp() {
+      try {
+        const savedAns = localStorage.getItem(STORAGE_KEY_ANSWERS);
+        if (savedAns) userAnswers = JSON.parse(savedAns);
+        const savedWrong = localStorage.getItem(STORAGE_KEY_WRONG);
+        if (savedWrong) wrongIds = new Set(JSON.parse(savedWrong));
+      } catch (e) {
+        console.warn('LocalStorage load warning:', e);
+      }
+      updateWrongBadge();
+      selectSet(1);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_ANSWERS, JSON.stringify(userAnswers));
+        localStorage.setItem(STORAGE_KEY_WRONG, JSON.stringify(Array.from(wrongIds)));
+      } catch (e) {
+        console.warn('LocalStorage save warning:', e);
+      }
+      updateWrongBadge();
+    }
+
+    function updateWrongBadge() {
+      const badge = document.getElementById('wrongBadge');
+      badge.textContent = wrongIds.size;
+    }
+
+    // 회차 선택
+    function selectSet(setVal) {
+      currentSet = setVal;
+      currentIdx = 0;
+      showExplanation = false;
+
+      // 탭 스타일 업데이트
+      document.querySelectorAll('.set-tab').forEach(btn => {
+        const val = btn.getAttribute('data-set');
+        const isActive = String(val) === String(setVal);
+        if (isActive) {
+          btn.className = 'set-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-white text-blue-950 shadow-sm flex items-center gap-1';
+        } else {
+          btn.className = 'set-tab shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white/10 text-blue-100 hover:bg-white/20 flex items-center gap-1';
+        }
+      });
+
+      buildActiveQuestions();
+      renderCurrentQuestion();
+    }
+
+    // 현재 회차 문제 리스트 구성 (셔플 옵션 반영)
+    function buildActiveQuestions() {
+      let list = [];
+      if (currentSet === 'wrong') {
+        list = ALL_QUESTIONS.filter(q => wrongIds.has(q.id));
+      } else {
+        list = ALL_QUESTIONS.filter(q => q.set === currentSet);
+      }
+
+      if (shuffleQuestions && list.length > 1) {
+        list = [...list].sort(() => Math.random() - 0.5);
+      }
+
+      activeQuestions = list;
+
+      // 보기 순서 매핑 생성
+      activeQuestions.forEach(q => {
+        if (shuffleOptions) {
+          optionOrderMap[q.id] = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+        } else {
+          optionOrderMap[q.id] = [0, 1, 2, 3];
+        }
+      });
+    }
+
+    function toggleShuffleQuestions() {
+      shuffleQuestions = !shuffleQuestions;
+      const btn = document.getElementById('btnShuffleQ');
+      if (shuffleQuestions) {
+        btn.classList.replace('bg-slate-50', 'bg-blue-100');
+        btn.classList.replace('text-slate-700', 'text-blue-900');
+        btn.classList.replace('border-slate-300', 'border-blue-400');
+        showToast('문제 순서가 섞였습니다.');
+      } else {
+        btn.classList.replace('bg-blue-100', 'bg-slate-50');
+        btn.classList.replace('text-blue-900', 'text-slate-700');
+        btn.classList.replace('border-blue-400', 'border-slate-300');
+        showToast('원래 문제 순서로 복원되었습니다.');
+      }
+      currentIdx = 0;
+      buildActiveQuestions();
+      renderCurrentQuestion();
+    }
+
+    function toggleShuffleOptions() {
+      shuffleOptions = !shuffleOptions;
+      const btn = document.getElementById('btnShuffleOpt');
+      if (shuffleOptions) {
+        btn.classList.replace('bg-slate-50', 'bg-blue-100');
+        btn.classList.replace('text-slate-700', 'text-blue-900');
+        btn.classList.replace('border-slate-300', 'border-blue-400');
+        showToast('보기(①~④) 순서가 섞였습니다.');
+      } else {
+        btn.classList.replace('bg-blue-100', 'bg-slate-50');
+        btn.classList.replace('text-blue-900', 'text-slate-700');
+        btn.classList.replace('border-blue-400', 'border-slate-300');
+        showToast('원래 보기 순서로 복원되었습니다.');
+      }
+      activeQuestions.forEach(q => {
+        optionOrderMap[q.id] = shuffleOptions ? [0, 1, 2, 3].sort(() => Math.random() - 0.5) : [0, 1, 2, 3];
+      });
+      renderCurrentQuestion();
+    }
+
+    // 현재 문제 렌더링
+    function renderCurrentQuestion() {
+      const emptyView = document.getElementById('emptyWrongView');
+      const quizCard = document.getElementById('quizCard');
+      const bottomNav = document.getElementById('bottomNav');
+
+      if (activeQuestions.length === 0) {
+        emptyView.classList.remove('hidden');
+        quizCard.classList.add('hidden');
+        bottomNav.classList.add('hidden');
+        document.getElementById('progressLabel').textContent = '오답노트 · 0문제';
+        document.getElementById('liveStats').textContent = '기록된 오답 없음';
+        document.getElementById('progressBar').style.width = '0%';
+        return;
+      }
+
+      emptyView.classList.add('hidden');
+      quizCard.classList.remove('hidden');
+      bottomNav.classList.remove('hidden');
+
+      if (currentIdx >= activeQuestions.length) currentIdx = activeQuestions.length - 1;
+      if (currentIdx < 0) currentIdx = 0;
+
+      const q = activeQuestions[currentIdx];
+      const userChoice = userAnswers[q.id]; // undefined 또는 0~3 (원본 인덱스)
+      const isAnswered = userChoice !== undefined;
+      const isWrongSaved = wrongIds.has(q.id);
+
+      // 상단 진행률 및 통계 업데이트
+      const setTitle = currentSet === 'wrong' ? '오답노트' : `${currentSet}회차`;
+      document.getElementById('progressLabel').textContent = `${setTitle} · ${currentIdx + 1} / ${activeQuestions.length} 문제`;
+      const pct = ((currentIdx + 1) / activeQuestions.length) * 100;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      let correctCnt = 0;
+      let wrongCnt = 0;
+      activeQuestions.forEach(item => {
+        if (userAnswers[item.id] !== undefined) {
+          if (userAnswers[item.id] === item.ans) correctCnt++;
+          else wrongCnt++;
+        }
+      });
+      document.getElementById('liveStats').textContent = `정답 ${correctCnt} · 오답 ${wrongCnt}`;
+
+      // 배지 및 문제 텍스트
+      document.getElementById('qNumberBadge').textContent = `문 ${q.id}`;
+      document.getElementById('qCategoryBadge').textContent = q.cat;
+      const typeBadge = document.getElementById('qTypeBadge');
+      if (q.group === 'special') {
+        typeBadge.textContent = '특수설비 10%';
+        typeBadge.className = 'px-2 py-1 rounded-xl bg-indigo-50 text-indigo-800 text-[11px] font-bold border border-indigo-200';
+      } else {
+        typeBadge.textContent = '일반설비 90%';
+        typeBadge.className = 'px-2 py-1 rounded-xl bg-amber-50 text-amber-800 text-[11px] font-bold border border-amber-200';
+      }
+
+      // 오답 기록 토글 버튼
+      const btnWrong = document.getElementById('btnBookmarkWrong');
+      if (isWrongSaved) {
+        btnWrong.textContent = '★ 오답저장됨';
+        btnWrong.className = 'px-2.5 py-1 rounded-xl text-xs font-extrabold border border-rose-300 bg-rose-50 text-rose-600 transition active:scale-95';
+      } else {
+        btnWrong.textContent = '☆ 오답기록';
+        btnWrong.className = 'px-2.5 py-1 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-500 hover:text-slate-700 transition active:scale-95';
+      }
+
+      document.getElementById('questionText').textContent = `${currentIdx + 1}. ${q.q}`;
+
+      // 보기 렌더링
+      const optContainer = document.getElementById('optionsContainer');
+      optContainer.innerHTML = '';
+      const order = optionOrderMap[q.id] || [0, 1, 2, 3];
+      const circleNums = ['①', '②', '③', '④'];
+
+      order.forEach((origIdx, displayIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        let baseStyle = 'w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all flex items-start gap-3 active:scale-99 ';
+        let numStyle = 'w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ';
+        let statusTag = '';
+
+        if (!isAnswered) {
+          baseStyle += 'border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/40 text-slate-800';
+          numStyle += 'bg-slate-100 text-slate-700';
+        } else {
+          if (origIdx === q.ans) {
+            baseStyle += 'border-emerald-500 bg-emerald-50 text-emerald-950 font-bold shadow-xs';
+            numStyle += 'bg-emerald-600 text-white';
+            statusTag = '<span class="ml-auto shrink-0 px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold">정답</span>';
+          } else if (origIdx === userChoice) {
+            baseStyle += 'border-rose-500 bg-rose-50 text-rose-950 font-bold';
+            numStyle += 'bg-rose-600 text-white';
+            statusTag = '<span class="ml-auto shrink-0 px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[11px] font-extrabold">선택(오답)</span>';
+          } else {
+            baseStyle += 'border-slate-100 bg-slate-50/70 text-slate-400';
+            numStyle += 'bg-slate-200/70 text-slate-400';
+          }
+        }
+
+        btn.className = baseStyle;
+        btn.innerHTML = `
+          <span class="${numStyle}">${circleNums[displayIdx]}</span>
+          <span class="text-sm sm:text-[15px] leading-snug break-keep flex-1">${q.opts[origIdx]}</span>
+          ${statusTag}
+        `;
+        btn.onclick = () => selectOption(origIdx);
+        optContainer.appendChild(btn);
+      });
+
+      // 채점 피드백 및 해설 영역
+      const feedbackSec = document.getElementById('feedbackSection');
+      const resultBanner = document.getElementById('resultBanner');
+      const expBox = document.getElementById('explanationBox');
+      const btnExp = document.getElementById('btnToggleExplanation');
+
+      if (isAnswered) {
+        feedbackSec.classList.remove('hidden');
+        const isCorrect = userChoice === q.ans;
+        if (isCorrect) {
+          resultBanner.innerHTML = `<span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-black">O</span><span class="text-emerald-700">정답입니다!</span>`;
+        } else {
+          const correctDisplayIdx = order.indexOf(q.ans);
+          resultBanner.innerHTML = `<span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-black">X</span><span class="text-rose-700">오답입니다 (정답: ${circleNums[correctDisplayIdx]})</span>`;
+        }
+
+        document.getElementById('explanationText').textContent = q.exp;
+        if (showExplanation) {
+          expBox.classList.remove('hidden');
+          btnExp.textContent = '📖 해설 닫기';
+        } else {
+          expBox.classList.add('hidden');
+          btnExp.textContent = '📖 해설 보기';
+        }
+      } else {
+        feedbackSec.classList.add('hidden');
+        expBox.classList.add('hidden');
+      }
+
+      // 하단 버튼 상태
+      document.getElementById('btnPrev').disabled = currentIdx === 0;
+      const isLast = currentIdx === activeQuestions.length - 1;
+      document.getElementById('btnNextLabel').textContent = isLast ? '최종 점수 보기 🏆' : '다음 문제 ▶';
+    }
+
+    // 보기 선택 및 즉시 채점
+    function selectOption(origIdx) {
+      const q = activeQuestions[currentIdx];
+      userAnswers[q.id] = origIdx;
+
+      const quizCard = document.getElementById('quizCard');
+      quizCard.classList.remove('animate-shake', 'animate-pop');
+      void quizCard.offsetWidth;
+
+      if (origIdx === q.ans) {
+        quizCard.classList.add('animate-pop');
+      } else {
+        quizCard.classList.add('animate-shake');
+        // 오답 시 자동 오답노트 기록
+        if (!wrongIds.has(q.id)) {
+          wrongIds.add(q.id);
+          showToast('오답노트에 자동 기록되었습니다.');
+        }
+      }
+
+      // 틀렸을 때는 바로 해설을 볼 수 있도록 기본 펼침 제공
+      showExplanation = (origIdx !== q.ans);
+      saveState();
+      renderCurrentQuestion();
+    }
+
+    function toggleExplanationBox() {
+      showExplanation = !showExplanation;
+      renderCurrentQuestion();
+    }
+
+    function toggleCurrentWrongRecord() {
+      if (activeQuestions.length === 0) return;
+      const q = activeQuestions[currentIdx];
+      if (wrongIds.has(q.id)) {
+        wrongIds.delete(q.id);
+        showToast('오답노트에서 해제되었습니다.');
+      } else {
+        wrongIds.add(q.id);
+        showToast('오답노트에 추가되었습니다.');
+      }
+      saveState();
+      if (currentSet === 'wrong') {
+        buildActiveQuestions();
+      }
+      renderCurrentQuestion();
+    }
+
+    function prevQuestion() {
+      if (currentIdx > 0) {
+        currentIdx--;
+        showExplanation = false;
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIdx < activeQuestions.length - 1) {
+        currentIdx++;
+        showExplanation = false;
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showScoreModal();
+      }
+    }
+
+    // 문항표 모달 열기/닫기
+    function toggleGridModal(open) {
+      const modal = document.getElementById('gridModal');
+      if (!open) {
+        modal.classList.add('hidden');
+        return;
+      }
+      if (activeQuestions.length === 0) {
+        showToast('표시할 문항이 없습니다.');
+        return;
+      }
+      const setTitle = currentSet === 'wrong' ? '오답노트' : `${currentSet}회차`;
+      document.getElementById('gridModalTitle').textContent = `${setTitle} 문항 이동 (${activeQuestions.length}문제)`;
+
+      const grid = document.getElementById('gridContainer');
+      grid.innerHTML = '';
+      activeQuestions.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        const ansVal = userAnswers[item.id];
+        let cls = 'py-2.5 rounded-xl text-xs font-extrabold border transition ';
+        if (idx === currentIdx) {
+          cls += 'ring-2 ring-blue-600 ';
+        }
+        if (ansVal === undefined) {
+          cls += 'bg-slate-100 border-slate-200 text-slate-700';
+        } else if (ansVal === item.ans) {
+          cls += 'bg-blue-600 border-blue-600 text-white';
+        } else {
+          cls += 'bg-rose-500 border-rose-500 text-white';
+        }
+        btn.className = cls;
+        btn.textContent = `${idx + 1}`;
+        btn.onclick = () => {
+          currentIdx = idx;
+          showExplanation = false;
+          toggleGridModal(false);
+          renderCurrentQuestion();
+        };
+        grid.appendChild(btn);
+      });
+
+      modal.classList.remove('hidden');
+    }
+
+    // 최종 점수 모달
+    function showScoreModal() {
+      if (activeQuestions.length === 0) {
+        showToast('채점할 문제가 없습니다.');
+        return;
+      }
+
+      let total = activeQuestions.length;
+      let correct = 0;
+      let wrong = 0;
+      let unanswered = 0;
+
+      let genTotal = 0, genCorrect = 0;
+      let spcTotal = 0, spcCorrect = 0;
+
+      activeQuestions.forEach(q => {
+        if (q.group === 'special') spcTotal++;
+        else genTotal++;
+
+        const u = userAnswers[q.id];
+        if (u === undefined) {
+          unanswered++;
+        } else if (u === q.ans) {
+          correct++;
+          if (q.group === 'special') spcCorrect++;
+          else genCorrect++;
+        } else {
+          wrong++;
+        }
+      });
+
+      const score100 = Math.round((correct / total) * 100);
+      const isPass = score100 >= 60;
+
+      const setTitle = currentSet === 'wrong' ? '오답노트 복습' : `${currentSet}회차 실전모의`;
+      document.getElementById('scoreSetTitle').textContent = `${setTitle} 최종 성적표`;
+      document.getElementById('finalScore100').textContent = score100;
+      document.getElementById('finalTotalCount').textContent = total;
+      document.getElementById('finalCorrectCount').textContent = correct;
+      document.getElementById('finalWrongCount').textContent = wrong;
+      document.getElementById('finalUnansweredCount').textContent = unanswered;
+
+      document.getElementById('statGeneral').textContent = `${genCorrect} / ${genTotal} 정답`;
+      document.getElementById('statSpecial').textContent = `${spcCorrect} / ${spcTotal} 정답`;
+
+      const passBadge = document.getElementById('scorePassBadge');
+      const scoreIcon = document.getElementById('scoreIcon');
+      if (isPass) {
+        passBadge.textContent = '🎉 합격권 달성! (60점 이상)';
+        passBadge.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800';
+        scoreIcon.textContent = '🏆';
+        scoreIcon.className = 'w-16 h-16 rounded-2xl mx-auto mb-3 flex items-center justify-center text-3xl bg-emerald-100 text-emerald-700';
+      } else {
+        passBadge.textContent = '💪 불합격 (60점 미만 · 오답 복습 권장)';
+        passBadge.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800';
+        scoreIcon.textContent = '📘';
+        scoreIcon.className = 'w-16 h-16 rounded-2xl mx-auto mb-3 flex items-center justify-center text-3xl bg-rose-100 text-rose-700';
+      }
+
+      document.getElementById('scoreModal').classList.remove('hidden');
+    }
+
+    function closeScoreModal() {
+      document.getElementById('scoreModal').classList.add('hidden');
+    }
+
+    // 현재 회차 풀이 기록 초기화 (alert/confirm 미사용 커스텀 인라인 확인)
+    let resetConfirmPending = false;
+    let resetTimer = null;
+    function confirmResetSet() {
+      if (!resetConfirmPending) {
+        resetConfirmPending = true;
+        showToast('한 번 더 누르면 현재 회차 풀이 기록이 초기화됩니다.');
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          resetConfirmPending = false;
+        }, 3000);
+        return;
+      }
+      resetConfirmPending = false;
+      activeQuestions.forEach(q => {
+        delete userAnswers[q.id];
+        if (currentSet === 'wrong') {
+          wrongIds.delete(q.id);
+        }
+      });
+      saveState();
+      currentIdx = 0;
+      showExplanation = false;
+      if (currentSet === 'wrong') buildActiveQuestions();
+      renderCurrentQuestion();
+      showToast('초기화가 완료되었습니다.');
+    }
+
+    // 토스트 알림
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // 앱 시작
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
